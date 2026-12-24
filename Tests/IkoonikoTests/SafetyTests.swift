@@ -22,9 +22,23 @@ extension IkoonikoTests {
         let place = try space(), head = ##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100">"##
         defer { try? FileManager.default.removeItem(at: place) }
         func add(_ body: String) throws -> Bool { let file = place.appendingPathComponent("x.svg"); try Data((head + body + "</svg>").utf8).write(to: file); return Images.add(file) != nil }
-        func bomb(_ link: (Int) -> String) -> String { ##"<defs><g id="a0"><rect width="50" height="50"/></g>"## + (1...9).map { step in "<g id=\"a\(step)\">" + String(repeating: link(step - 1), count: 10) + "</g>" }.joined() + "</defs>" + link(9) }
-        let patterns = "<style>" + (0...8).map { ".c\($0){fill:url(#p\($0))}" }.joined() + ##"</style><defs><pattern id="p0" width="1" height="1"><rect width="1" height="1"/></pattern>"##
-            + (1...8).map { step in ##"<pattern id="p\##(step)" width="5" height="5" patternUnits="userSpaceOnUse">"## + String(repeating: ##"<rect width="5" height="5" class="c\##(step - 1)"/>"##, count: 10) + "</pattern>" }.joined() + ##"</defs><rect width="99" height="99" class="c8"/>"##
+        // Built piece by piece: older Swift versions give up on one long sum.
+        func bomb(_ link: (Int) -> String) -> String {
+            var text = ##"<defs><g id="a0"><rect width="50" height="50"/></g>"##
+            for step in 1...9 { text += "<g id=\"a\(step)\">"; text += String(repeating: link(step - 1), count: 10); text += "</g>" }
+            text += "</defs>"
+            text += link(9)
+            return text
+        }
+        var patterns = "<style>"
+        for step in 0...8 { patterns += ".c\(step){fill:url(#p\(step))}" }
+        patterns += ##"</style><defs><pattern id="p0" width="1" height="1"><rect width="1" height="1"/></pattern>"##
+        for step in 1...8 {
+            patterns += ##"<pattern id="p\##(step)" width="5" height="5" patternUnits="userSpaceOnUse">"##
+            patterns += String(repeating: ##"<rect width="5" height="5" class="c\##(step - 1)"/>"##, count: 10)
+            patterns += "</pattern>"
+        }
+        patterns += ##"</defs><rect width="99" height="99" class="c8"/>"##
         for body in [bomb { ##"<use xlink:href="#a\##($0)"/>"## }, bomb { ##"<use xlink:href=" #a\##($0)"/>"## }, patterns] {
             let began = Date()
             #expect(try !add(body) && Date().timeIntervalSince(began) < 14)
@@ -38,7 +52,9 @@ extension IkoonikoTests {
         defer { try? FileManager.default.removeItem(at: place) }
         let long = "a" + String(repeating: "\u{301}", count: 1_000_000)
         let pack = try PackFile.read(theme(#"{"format":1,"id":"\#(long)","name":"\#(long)","about":"\#(long)","apps":{"content":"text","text":"\#(long)"},"icons":[{"appName":"\#(long)","design":{"content":"text"}}]}"#, place))
-        #expect(pack.name.utf8.count < 3000 && pack.id.utf8.count < 4000 && pack.about.utf8.count < 13_000 && (pack.apps?.text.utf8.count ?? 0) < 400 && (pack.icons.first?.appName?.utf8.count ?? 0) < 9000)
+        #expect(pack.name.utf8.count < 3000 && pack.id.utf8.count < 4000 && pack.about.utf8.count < 13_000)
+        let text: Int = pack.apps?.text.utf8.count ?? 0, appName: Int = pack.icons.first?.appName?.utf8.count ?? 0
+        #expect(text < 400 && appName < 9000)
         // Real letters stay whole.
         #expect("👨‍👩‍👧‍👦🏴󠁧󠁢󠁥󠁮󠁧󠁿é".cut(3) == "👨‍👩‍👧‍👦🏴󠁧󠁢󠁥󠁮󠁧󠁿é" && "abc".cut(2) == "ab")
         let file = place.appendingPathComponent("many.iko"), icons = (0..<3000).map { #"{"appName":"\#($0)","design":{"content":"image","image":"big.png"}}"# }.joined(separator: ",")

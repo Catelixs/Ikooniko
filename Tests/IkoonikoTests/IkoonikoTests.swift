@@ -75,7 +75,8 @@ struct IkoonikoTests {
         for hex in ["#FF6259", "#6CCB5F", "#4C8DFF", "#2F323A", "#F1EEE6"] {
             let design = Design { $0.base = .folder; $0.content = .none; $0.fill = .solid; $0.colour = hex }
             let got = try pixel(Renderer.image(design, for: Library.subject(target), pixels: 256), 0.5, 0.56), want = NSColor(hex: hex)
-            #expect(abs(got.redComponent - want.redComponent) < 0.16 && abs(got.greenComponent - want.greenComponent) < 0.16 && abs(got.blueComponent - want.blueComponent) < 0.16, "\(hex) became \(got.hex)")
+            let red: CGFloat = abs(got.redComponent - want.redComponent), green: CGFloat = abs(got.greenComponent - want.greenComponent), blue: CGFloat = abs(got.blueComponent - want.blueComponent)
+            #expect(red < 0.16 && green < 0.16 && blue < 0.16, "\(hex) became \(got.hex)")
             #expect(try pixel(Renderer.image(design, for: Library.subject(target), pixels: 256), 0.01, 0.01).alphaComponent < 0.05)
         }
     }
