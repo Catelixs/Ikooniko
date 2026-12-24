@@ -170,9 +170,9 @@ struct DraggableIcon: View {
 
     /// The lower right corner, but never outside the preview.
     private func corner(_ place: Renderer.Place, _ item: Int?) -> CGPoint {
-        let angle = place.turn * .pi / 180, x = place.size.width / 2, y = place.size.height / 2, k = side / 1024
+        let k = side / 1024, step = Renderer.turned(place.size.width / 2, place.size.height / 2, by: place.turn * .pi / 180)
         func inside(_ value: Double) -> Double { min(max(value, 7), side - 7) }
-        return CGPoint(x: inside((place.middle.x + x * cos(angle) - y * sin(angle)) * k), y: inside((1024 - place.middle.y + x * sin(angle) + y * cos(angle)) * k))
+        return CGPoint(x: inside((place.middle.x + step.x) * k), y: inside((1024 - place.middle.y + step.y) * k))
     }
 
     private func frame(_ place: Renderer.Place, _ item: Int?) -> some View {

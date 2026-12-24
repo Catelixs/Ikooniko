@@ -19,6 +19,18 @@ enum Renderer {
         return found.width > 400 && found.height > 400 ? found : usual
     }()
 
+    /// A point turned around 0. In small steps, because older Swift versions give up on long sums.
+    static func turned(_ x: CGFloat, _ y: CGFloat, by angle: CGFloat) -> CGPoint {
+        let along: CGFloat = CoreGraphics.cos(angle), up: CGFloat = CoreGraphics.sin(angle)
+        return CGPoint(x: x * along - y * up, y: x * up + y * along)
+    }
+
+    /// A point on a circle.
+    private static func around(_ middle: CGPoint, _ angle: CGFloat, _ radius: CGFloat) -> CGPoint {
+        let step = turned(radius, 0, by: angle)
+        return CGPoint(x: middle.x + step.x, y: middle.y + step.y)
+    }
+
     /// Where something is on the icon.
     struct Place {
         var middle: CGPoint
@@ -32,12 +44,12 @@ enum Renderer {
 
         /// A step on the icon as a step of `x` and `y`.
         func step(_ x: Double, _ y: Double) -> CGPoint {
-            let angle = turnsAlong ? turn * .pi / 180 : 0, along = x * cos(angle) - y * sin(angle), up = x * sin(angle) + y * cos(angle)
-            return CGPoint(x: reach.width > 1 ? along / reach.width : 0, y: reach.height > 1 ? up / reach.height : 0)
+            let moved = Renderer.turned(x, y, by: turnsAlong ? turn * .pi / 180 : 0)
+            return CGPoint(x: reach.width > 1 ? moved.x / reach.width : 0, y: reach.height > 1 ? moved.y / reach.height : 0)
         }
         func contains(_ point: CGPoint) -> Bool {
-            let angle = turn * .pi / 180, x = point.x - middle.x, y = point.y - middle.y
-            return abs(x * cos(angle) - y * sin(angle)) <= size.width / 2 && abs(x * sin(angle) + y * cos(angle)) <= size.height / 2
+            let own = Renderer.turned(point.x - middle.x, point.y - middle.y, by: turn * .pi / 180)
+            return abs(own.x) <= size.width / 2 && abs(own.y) <= size.height / 2
         }
     }
 
@@ -54,11 +66,13 @@ enum Renderer {
         let onFolder = design.base == .folder, middle = onFolder ? CGPoint(x: folderFront.midX, y: folderFront.midY) : CGPoint(x: 512, y: 512)
         if design.coversFolder {
             // Large enough to reach every corner, also when it is turned. Then x and y go from one edge of the picture to the other.
-            let angle = design.turn * .pi / 180, body = folderBody
-            let need = CGSize(width: abs(cos(angle)) * body.width + abs(sin(angle)) * body.height, height: abs(sin(angle)) * body.width + abs(cos(angle)) * body.height)
+            let angle: CGFloat = design.turn * .pi / 180, body = folderBody
+            let along: CGFloat = abs(CoreGraphics.cos(angle)), up: CGFloat = abs(CoreGraphics.sin(angle))
+            let need = CGSize(width: along * body.width + up * body.height, height: up * body.width + along * body.height)
             let scale = max(need.width / picture.width, need.height / picture.height) * max(1, design.size), size = CGSize(width: picture.width * scale, height: picture.height * scale)
             let reach = CGSize(width: size.width - need.width, height: size.height - need.height), x = design.x * reach.width, y = design.y * reach.height
-            return Place(middle: CGPoint(x: body.midX + x * cos(angle) + y * sin(angle), y: body.midY - x * sin(angle) + y * cos(angle)), size: size, turn: design.turn, reach: reach, turnsAlong: true)
+            let moved = turned(x, y, by: -angle)
+            return Place(middle: CGPoint(x: body.midX + moved.x, y: body.midY + moved.y), size: size, turn: design.turn, reach: reach, turnsAlong: true)
         }
         var box: CGSize
         switch design.content {
@@ -191,7 +205,7 @@ enum Renderer {
         case .hexagon:
             let sharp = CGMutablePath(), radius = 400.0
             for index in 0..<6 {
-                let angle = Double(index) * .pi / 3 + .pi / 2, point = CGPoint(x: 512 + cos(angle) * radius, y: 512 + sin(angle) * radius)
+                let point = around(CGPoint(x: 512, y: 512), Double(index) * .pi / 3 + .pi / 2, radius)
                 if index == 0 { sharp.move(to: point) } else { sharp.addLine(to: point) }
             }
             sharp.closeSubpath()
@@ -200,8 +214,8 @@ enum Renderer {
         case .flower:
             var flower = CGPath(ellipseIn: CGRect(x: 262, y: 262, width: 500, height: 500), transform: nil)
             for index in 0..<8 {
-                let angle = Double(index) * .pi / 4, radius = 132.0, x = 512 + cos(angle) * 288, y = 512 + sin(angle) * 288
-                flower = flower.union(CGPath(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2), transform: nil))
+                let radius = 132.0, petal = around(CGPoint(x: 512, y: 512), Double(index) * .pi / 4, 288)
+                flower = flower.union(CGPath(ellipseIn: CGRect(x: petal.x - radius, y: petal.y - radius, width: radius * 2, height: radius * 2), transform: nil))
             }
             return flower
         case .leaf:
@@ -243,7 +257,7 @@ enum Renderer {
         case .star:
             let star = CGMutablePath()
             for index in 0..<10 {
-                let angle = Double(index) * .pi / 5 + .pi / 2, radius = index.isMultiple(of: 2) ? 385.0 : 235.0, point = CGPoint(x: 512 + cos(angle) * radius, y: 490 + sin(angle) * radius)
+                let radius = index.isMultiple(of: 2) ? 385.0 : 235.0, point = around(CGPoint(x: 512, y: 490), Double(index) * .pi / 5 + .pi / 2, radius)
                 if index == 0 { star.move(to: point) } else { star.addLine(to: point) }
             }
             star.closeSubpath()
@@ -259,7 +273,7 @@ enum Renderer {
         let turn = design.angle * .pi / 180, middle = CGPoint(x: rect.midX, y: rect.midY)
         switch design.blend {
         case .line:
-            let dx = sin(turn), dy = cos(turn), half = (abs(dx) * rect.width + abs(dy) * rect.height) / 2
+            let dx: CGFloat = CoreGraphics.sin(turn), dy: CGFloat = CoreGraphics.cos(turn), half: CGFloat = (abs(dx) * rect.width + abs(dy) * rect.height) / 2
             context.drawLinearGradient(gradient, start: CGPoint(x: middle.x - dx * half, y: middle.y + dy * half),
                                        end: CGPoint(x: middle.x + dx * half, y: middle.y - dy * half), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
         case .round: context.drawRadialGradient(gradient, startCenter: middle, startRadius: 0, endCenter: middle, endRadius: max(rect.width, rect.height) * 0.62, options: [.drawsAfterEndLocation])
@@ -268,11 +282,11 @@ enum Renderer {
             let parts = 240, stops = colours.compactMap { NSColor(cgColor: $0) }, radius = hypot(rect.width, rect.height)
             for index in 0..<parts {
                 let place = Double(index) / Double(parts) * Double(stops.count - 1), stop = min(Int(place), stops.count - 2)
-                let angle = .pi / 2 - turn - Double(index) / Double(parts) * 2 * .pi, end = angle - 2 * .pi / Double(parts) * (index == parts - 1 ? 1 : 1.6)
+                let slice: Double = 2 * .pi / Double(parts), angle: Double = .pi / 2 - turn - Double(index) * slice, end: Double = angle - slice * (index == parts - 1 ? 1 : 1.6)
                 context.setFillColor((stops[stop].blended(withFraction: place - Double(stop), of: stops[stop + 1]) ?? stops[stop]).cgColor)
                 context.move(to: middle)
-                context.addLine(to: CGPoint(x: middle.x + cos(angle) * radius, y: middle.y + sin(angle) * radius))
-                context.addLine(to: CGPoint(x: middle.x + cos(end) * radius, y: middle.y + sin(end) * radius))
+                context.addLine(to: around(middle, angle, radius))
+                context.addLine(to: around(middle, end, radius))
                 context.fillPath()
             }
         }
@@ -331,10 +345,10 @@ enum Renderer {
             // The size decides how many there are.
             let count = max(4, Int((1.6 / design.patternSize).rounded())), middle = CGPoint(x: rect.midX, y: rect.midY), radius = hypot(rect.width, rect.height)
             for index in 0..<count {
-                let from = Double(index) / Double(count) * 2 * .pi, to = from + .pi / Double(count)
+                let from: Double = Double(index) / Double(count) * 2 * .pi, to: Double = from + .pi / Double(count)
                 path.move(to: middle)
-                path.addLine(to: CGPoint(x: middle.x + cos(from) * radius, y: middle.y + sin(from) * radius))
-                path.addLine(to: CGPoint(x: middle.x + cos(to) * radius, y: middle.y + sin(to) * radius))
+                path.addLine(to: around(middle, from, radius))
+                path.addLine(to: around(middle, to, radius))
                 path.closeSubpath()
             }
             context.addPath(path)
@@ -375,7 +389,10 @@ enum Renderer {
             context.beginTransparencyLayer(auxiliaryInfo: nil)
             flip()
             let radius = design.outline * 824
-            for index in 0..<32 { context.draw(edge, in: place.offsetBy(dx: cos(Double(index) * .pi / 16) * radius, dy: sin(Double(index) * .pi / 16) * radius)) }
+            for index in 0..<32 {
+                let step = around(.zero, Double(index) * .pi / 16, radius)
+                context.draw(edge, in: place.offsetBy(dx: step.x, dy: step.y))
+            }
             context.draw(picture, in: place)
             context.endTransparencyLayer()
         } else {

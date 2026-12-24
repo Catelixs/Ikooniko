@@ -249,8 +249,13 @@ final class OnlinePacks: ObservableObject {
     static func pack(_ source: Source, for targets: [Target]) async throws -> Pack {
         guard let index = index(source.id) else { throw Problem.contents }
         let icons = await entries(source.id, index, for: targets)
-        let folder = index.folders["folder"].flatMap { Images.add(folder(source.id).appendingPathComponent($0)) }.map { image in Design { $0.use(image: image.name, isCutOut: image.isCutOut) } }
-        return Pack(id: source.id, name: source.name, author: source.author, license: source.license, about: L(source.about), folders: folder, icons: icons)
+        var folders: Design?
+        if let file = index.folders["folder"], let image = Images.add(folder(source.id).appendingPathComponent(file)) {
+            var design = Design()
+            design.use(image: image.name, isCutOut: image.isCutOut)
+            folders = design
+        }
+        return Pack(id: source.id, name: source.name, author: source.author, license: source.license, about: L(source.about), folders: folders, icons: icons)
     }
 
     /// Apps that came later may be in it too.
