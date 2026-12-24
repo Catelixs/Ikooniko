@@ -119,29 +119,35 @@ struct Amount: View {
     var reset: (() -> Void)?
 
     var body: some View {
-        let factor = percent ? 100.0 : 1.0
-        // Whole numbers are too rough for a small range.
-        let small = range.upperBound - range.lowerBound <= 12
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 2) {
                 SettingTitle(title: title, reset: reset)
                 Spacer()
-                TextField("", value: Binding(
-                    get: { (value * factor * 10).rounded() / 10 },
-                    set: {
-                        // Leaving the field without typing gives back the rounded number; the exact one has to stay.
-                        guard $0 != (value * factor * 10).rounded() / 10 else { return }
-                        value = min(max($0 / factor, range.lowerBound), range.upperBound)
-                    }
-                ), format: .number)
-                .textFieldStyle(.plain).multilineTextAlignment(.trailing).frame(width: 60)
-                .foregroundColor(.secondary).monospacedDigit().accessibilityLabel(title)
+                TextField("", value: Binding(get: { shown }, set: { type($0) }), format: .number)
+                    .textFieldStyle(.plain).multilineTextAlignment(.trailing).frame(width: 60)
+                    .foregroundColor(.secondary).monospacedDigit().accessibilityLabel(title)
                 if percent { Text("%").foregroundColor(.secondary) }
             }
-            Slider(value: Binding(get: { min(max(value, range.lowerBound), range.upperBound) },
-                                  set: { value = percent ? ($0 * 100).rounded() / 100 : min(small ? ($0 * 10).rounded() / 10 : $0.rounded(), range.upperBound) }), in: range)
+            Slider(value: Binding(get: { inside(value) }, set: { value = rounded($0) }), in: range)
                 .labelsHidden().controlSize(.small).accessibilityLabel(title)
         }
+    }
+
+    private var factor: Double { percent ? 100 : 1 }
+    private var shown: Double { (value * factor * 10).rounded() / 10 }
+    private func inside(_ number: Double) -> Double { min(max(number, range.lowerBound), range.upperBound) }
+
+    private func type(_ number: Double) {
+        // Leaving the field without typing gives back the rounded number; the exact one has to stay.
+        guard number != shown else { return }
+        value = inside(number / factor)
+    }
+
+    private func rounded(_ number: Double) -> Double {
+        if percent { return (number * 100).rounded() / 100 }
+        // Whole numbers are too rough for a small range.
+        let isSmall = range.upperBound - range.lowerBound <= 12
+        return min(isSmall ? (number * 10).rounded() / 10 : number.rounded(), range.upperBound)
     }
 }
 

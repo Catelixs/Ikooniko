@@ -148,10 +148,11 @@ private struct ThemeCard: View {
                 func block(_ x: Double, _ y: Double, _ width: Double, _ height: Double, _ colour: Color) {
                     context.fill(Path(roundedRect: CGRect(x: x, y: y, width: width, height: height), cornerRadius: 3), with: .color(colour))
                 }
-                let inside = size.width - 18, wide = floor(inside * 0.66), top = size.height - 39
+                let inside: Double = size.width - 18, wide: Double = floor(inside * 0.66), top: Double = size.height - 39
                 block(9, 10, wide, top, ink.opacity(0.20))
-                block(9 + wide + 5, 10, inside - wide - 5, top, ink.opacity(0.11))
-                let small = (inside - 15) / 4
+                let rest: Double = wide + 14
+                block(rest, 10, size.width - 9 - rest, top, ink.opacity(0.11))
+                let small: Double = (inside - 15) / 4
                 for index in 0..<4 { block(9 + Double(index) * (small + 5), size.height - 24, small, 15, index == 0 ? style.accentColor : ink.opacity(0.15)) }
             }
         )
