@@ -1,0 +1,362 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The window: a sidebar with the parts, the page, and a row with the actions that always apply.
+struct MainView: View {
+    @ObservedObject private var studio = Studio.shared
+    @ObservedObject private var library = Library.shared
+    @ObservedObject private var settings = AppSettings.shared
+    @ObservedObject private var updates = Updates.shared
+    @ObservedObject private var tour = Tour.shared
+    @Environment(\.colorScheme) private var colorScheme
+    @ObservedObject private var backdrop = Backdrop.shared
+    @Local private var isTargeted = false
+
+    var body: some View {
+        let style = Style(settings.values, dark: colorScheme == .dark, mood: backdrop.mood)
+        HStack(spacing: 0) {
+            Sidebar(studio: studio, settings: settings).frame(width: 200).tourSpot(.parts)
+            Rectangle().fill(Color(nsColor: style.border)).frame(width: 1)
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(studio.tab.title).font(.system(size: 20, weight: .bold)).accessibilityAddTraits(.isHeader)
+                    if !studio.tab.about.isEmpty { Text(studio.tab.about).font(.system(size: 12)).foregroundColor(.secondary) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).frame(height: 64)
+                Group {
+                    switch studio.tab {
+                    case .apps: IconsPage(isFolders: false, studio: studio, library: library)
+                    case .folders: IconsPage(isFolders: true, studio: studio, library: library)
+                    case .creator: CreatorPage(studio: studio, library: library)
+                    case .library: LibraryPage(studio: studio, library: library)
+                    case .themes: PacksPage(studio: studio, library: library)
+                    case .look: LookPage(settings: settings)
+                    case .settings: SettingsPage(settings: settings, library: library, studio: studio)
+                    case .inspector: InspectorPage(studio: studio, library: library)
+                    case .history: HistoryPage()
+                    case .tests: TestsPage(studio: studio, library: library)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity).tourSpot(.page)
+                footer(style).padding(.horizontal, 24).frame(height: 56)
+            }
+        }
+        .overlay { if isTargeted { style.shape().strokeBorder(style.accentColor, lineWidth: 3).padding(6).allowsHitTesting(false) } }
+        .onDrop(of: Drop.types, isTargeted: $isTargeted) { Drop.handle($0) }
+        .sheet(isPresented: $library.needsPermission) { PermissionSheet(studio: studio, library: library).environment(\.style, style).tint(style.accentColor) }
+        .background { Color.clear.sheet(isPresented: Binding(get: { studio.placing != nil }, set: { if !$0 { studio.placing = nil } })) {
+            if let design = studio.placing { PlaceSheet(design: design, studio: studio).environment(\.style, style).tint(style.accentColor) }
+        } }
+        .background { Color.clear.sheet(isPresented: Binding(get: { !library.byHand.isEmpty }, set: { if !$0 { library.byHand = [] } })) {
+            ByHandSheet(studio: studio, library: library).environment(\.style, style).tint(style.accentColor)
+        } }
+        .accessibilityHidden(tour.step != nil)
+        .overlayPreferenceValue(TourSpots.self) { TourView(spots: $0) }
+        .frame(minWidth: 1100, minHeight: 680)
+        .background(ThemeBackground(style: style))
+        .environment(\.style, style)
+        .tint(style.accentColor)
+        .fontDesign(settings.values.uiLook.letters.design)
+        .ignoresSafeArea()
+        // Every text is made again in the new language.
+        .id(settings.values.language)
+    }
+
+    private var rematch: Int? { let count = backdrop.isQuiet || backdrop.looks.isEmpty ? 0 : studio.outdated.count; return count > 0 ? count : nil }
+
+    private func footer(_ style: Style) -> some View {
+        let pending = studio.pending
+        return HStack(spacing: 10) {
+            if let progress = library.progress {
+                ProgressView(value: Double(progress.done), total: Double(progress.total)).frame(width: 160)
+                Text(L("%d of %d icons", progress.done, progress.total)).foregroundColor(.secondary).monospacedDigit()
+            } else if studio.isReading {
+                ProgressView().controlSize(.small)
+                Text(L("Reading…")).foregroundColor(.secondary)
+            } else if let message = library.message {
+                Text(message).lineLimit(2)
+                Button(L("OK")) { library.message = nil }.controlSize(.small)
+            } else if !library.waiting.isEmpty {
+                Text(L("Icons removed by an update: %d", library.waiting.count)).foregroundColor(.orange)
+                Button(L("Put back…")) { Task { await library.reapply(quietly: false) } }.controlSize(.small)
+            } else if library.suggestsDock {
+                Text(L("Done! Does the Dock still show the old icon?"))
+                Button(L("Restart the Dock")) { Library.restartDock() }.controlSize(.small)
+                Button(L("Not needed")) { library.suggestsDock = false }.controlSize(.small)
+            } else if let count = rematch {
+                Text(L("You have another wallpaper. Icons that can match it: %d", count))
+                Button(L("Match again")) { studio.matchAgain() }.controlSize(.small)
+                Button(L("Not needed")) { backdrop.isQuiet = true }.controlSize(.small)
+            } else {
+                Text(pending.isEmpty && library.applied.isEmpty ? L("Nothing changed yet") : pending.isEmpty ? L("Everything on your Mac is up to date") : pending.count == 1 ? L("1 change is not on your Mac yet") : L("%d changes are not on your Mac yet", pending.count))
+                    .font(.system(size: 12)).foregroundColor(.secondary)
+                if let release = updates.available { Button(L("Version %@ is available", release.version)) { studio.tab = .settings }.buttonStyle(.link).font(.system(size: 12)) }
+            }
+            Spacer()
+            if studio.tab.hasDesign {
+                if studio.tab != .creator, pending.count > 1 { Button(L("Discard all")) { studio.forgetDrafts() }.disabled(studio.isBusy) }
+                Button { studio.undo() } label: { Image(systemName: "arrow.uturn.backward") }.disabled(!studio.canUndo).help(L("Undo")).accessibilityLabel(L("Undo"))
+                Button { studio.redo() } label: { Image(systemName: "arrow.uturn.forward") }.disabled(!studio.canRedo).help(L("Redo")).accessibilityLabel(L("Redo"))
+                // The button in the panel is for what is selected.
+                if studio.tab != .creator, pending.keys.contains(where: { !studio.selection.contains($0) }) {
+                    Button(L("Apply all (%d)", pending.count)) { studio.apply(studio.draftTargets) }.buttonStyle(.borderedProminent).disabled(studio.isBusy)
+                }
+            } else if studio.tab == .themes {
+                Button { studio.askPack() } label: { Label(L("Open a theme…"), systemImage: "square.and.arrow.down") }
+            }
+        }
+        .controlSize(.large)
+    }
+}
+
+/// The parts, with the technical ones below their own heading.
+private struct Sidebar: View {
+    @ObservedObject var studio: Studio
+    @ObservedObject var settings: AppSettings
+    @Environment(\.style) private var style
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 7) {
+                Text(AppInfo.name).font(.system(size: 15, weight: .bold))
+                Text("Beta").font(.system(size: 10, weight: .semibold)).padding(.horizontal, 5).padding(.vertical, 2)
+                    .background(RoundedRectangle(cornerRadius: 5).fill(style.accentColor.opacity(0.28)))
+            }
+            .padding(.horizontal, 10).padding(.top, 48).padding(.bottom, 14)
+            ForEach(Tab.forEveryone, id: \.self) { item($0) }
+            if settings.values.developerMode {
+                Text(L("Developer").uppercased()).font(.system(size: 10, weight: .semibold)).foregroundColor(.orange)
+                    .padding(.horizontal, 10).padding(.top, 18).padding(.bottom, 4)
+                ForEach(Tab.forDevelopers, id: \.self) { item($0) }
+            }
+            Spacer()
+            row(NuvikoFamily.nuvikoPlace == nil ? L("More apps…") : L("Open Nuviko"), "square.stack.3d.up", isOn: false, count: 0) { NuvikoFamily.openNuviko() }
+            // On one line when that fits. A link ignores lineLimit, and wide letters need two.
+            ViewThatFits(in: .horizontal) {
+                CoffeeNote(dutch: NuvikoFamily.isDutch).fixedSize()
+                CoffeeNote(dutch: NuvikoFamily.isDutch)
+            }
+            .font(.system(size: 11)).padding(.leading, 10).padding(.trailing, -6)
+        }
+        .padding(.horizontal, 10).padding(.bottom, 14)
+        .background(Color(nsColor: style.box).opacity(0.6))
+    }
+
+    private func item(_ tab: Tab) -> some View {
+        // Changes that still have to be applied.
+        let count = tab == .apps || tab == .folders ? studio.draftTargets.filter { $0.isFolder == (tab == .folders) }.count : 0
+        return row(tab.title, tab.symbol, isOn: studio.tab == tab, count: count) { studio.query = ""; studio.tab = tab }
+    }
+
+    private func row(_ title: String, _ symbol: String, isOn: Bool, count: Int, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 9) {
+                Image(systemName: symbol).font(.system(size: 13, weight: .medium)).frame(width: 18)
+                Text(title).font(.system(size: 13, weight: isOn ? .semibold : .regular)).lineLimit(1)
+                Spacer(minLength: 0)
+                if count > 0 {
+                    Text("\(count)").font(.system(size: 11, weight: .bold)).foregroundColor(.white).padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(Capsule().fill(Color.orange)).accessibilityLabel(L("%d changes are not on your Mac yet", count))
+                }
+            }
+            .padding(.horizontal, 10).frame(height: 30)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(isOn ? style.accentColor.opacity(0.25) : .clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+enum Permission {
+    /// "App Management": macOS asks once whether an app may change other apps.
+    static func open() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles") { NSWorkspace.shared.open(url) }
+    }
+}
+
+/// Shown when macOS stopped a change: what to do, step by step.
+struct PermissionSheet: View {
+    @ObservedObject var studio: Studio
+    @ObservedObject var library: Library
+    @Environment(\.style) private var style
+
+    var body: some View {
+        let replaced = AppInfo.wasReplaced
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                Image(systemName: replaced ? "arrow.clockwise.circle.fill" : "hand.raised.circle.fill").font(.system(size: 34)).foregroundColor(style.accentColor)
+                Text(replaced ? L("Ikooniko has to start again") : L("Your Mac wants your permission first")).font(.system(size: 18, weight: .bold))
+            }
+            if replaced {
+                Text(L("There is a new version of Ikooniko in place of this one. After a restart everything works again; your changes stay.")).fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(L("An icon is part of an app, and macOS only lets apps you trust change other apps. You do this once.")).fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 10) {
+                    step(1, L("Click Open System Settings. You come to App Management."))
+                    step(2, L("Turn on Ikooniko. Not in the list? Click + and choose Ikooniko."))
+                    step(3, L("Does macOS want to quit Ikooniko? That is fine, your changes stay."))
+                }
+                Note(L("Ikooniko is on, but it still does not work? Then remove it from the list with − and add it again. This can happen after a new version."))
+            }
+            HStack {
+                Button(L("Later")) { library.needsPermission = false }.keyboardShortcut(.cancelAction)
+                if !replaced { Button(L("More help")) { GuideWindow.shared.open("permission") } }
+                Spacer()
+                if replaced {
+                    Button(L("Restart Ikooniko")) { restart() }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                } else {
+                    Button(L("Try again")) { studio.tryAgain() }
+                    Button(L("Open System Settings")) { Permission.open() }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                }
+            }
+            .controlSize(.large)
+        }
+        .padding(24).frame(width: 560)
+    }
+
+    private func step(_ number: Int, _ text: String) -> some View { StepRow(number: number) { Text(text).fixedSize(horizontal: false, vertical: true) } }
+
+    private func restart() {
+        studio.writeDrafts()
+        if !AppInfo.isTest { Updater.reopenAfterQuit(withWindow: true) }
+        library.needsPermission = false
+        NSApp.terminate(nil)
+    }
+}
+
+/// Files, and pictures straight from a website or another app.
+enum Drop {
+    static let types: [UTType] = [.fileURL, .image]
+
+    static func handle(_ providers: [NSItemProvider], on target: Target? = nil) -> Bool {
+        let files = providers.filter { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }
+        if !files.isEmpty {
+            var urls = [URL?](repeating: nil, count: files.count)
+            let group = DispatchGroup()
+            for (index, file) in files.enumerated() {
+                group.enter()
+                _ = file.loadObject(ofClass: URL.self) { url, _ in DispatchQueue.main.async { urls[index] = url; group.leave() } }
+            }
+            group.notify(queue: .main) { Studio.shared.drop(urls.compactMap { $0 }, on: target) }
+            return true
+        }
+        guard let picture = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }) else { return false }
+        picture.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
+            DispatchQueue.main.async {
+                if let image = data.flatMap(Images.add) { Studio.shared.use(image: image, on: target) } else { Library.shared.message = L("This image could not be read.") }
+            }
+        }
+        return true
+    }
+}
+
+// MARK: - Settings
+
+struct SettingsPage: View {
+    @ObservedObject var settings: AppSettings
+    @ObservedObject var library: Library
+    @ObservedObject var studio: Studio
+    @Local private var opensAtLogin = LoginItem.isOn
+    @Local private var asksRestore = false
+    /// Icons that are not where Ikooniko put them.
+    @Local private var lost = 0
+    /// macOS said no to notifications.
+    @Local private var isRefused = false
+
+    private func look() { lost = library.lost.count }
+
+    /// One that was removed meanwhile stays visible as nothing chosen.
+    private func themes(_ now: String) -> [(String, String)] {
+        let all = (library.packs + Looks.packs).map { ($0.id, L($0.name)) }
+        return all.contains { $0.0 == now } ? all : [(now, L("None"))] + all
+    }
+
+    private func notify(_ on: Bool) {
+        guard on else { settings.change { $0.notifies = false }; return }
+        Task { @MainActor in
+            let isAllowed = await Notices.ask()
+            isRefused = !isAllowed
+            settings.change { $0.notifies = isAllowed }
+        }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                SettingsGroup(L("General")) {
+                    MenuRow(L("Light or dark"), Binding(get: { settings.values.uiAppearance }, set: { new in settings.change { $0.uiAppearance = new } }), UIAppearance.allCases.map { ($0, $0.title) })
+                    MenuRow(L("Language"), Binding(get: { settings.values.language }, set: { new in settings.change { $0.language = new } }), [("system", L("Like my Mac")), ("en", "English"), ("nl", "Nederlands")])
+                    SwitchRow(L("Open at login"), Binding(get: { opensAtLogin }, set: { on in
+                        LoginItem.set(on)
+                        opensAtLogin = LoginItem.isOn
+                    }))
+                    SwitchRow(L("Icon in the menu bar"), Binding(get: { settings.values.staysInMenuBar }, set: { on in settings.change { $0.staysInMenuBar = on } }))
+                    Note(L("Without it, Ikooniko is only in the Dock while its window is open."))
+                    SwitchRow(L("Notifications"), Binding(get: { settings.values.notifies }, set: notify))
+                    if isRefused {
+                        Row(L("macOS does not allow notifications of Ikooniko")) { Button(L("Open System Settings")) { Notices.openSettings() } }
+                    } else { Note(L("Only when icons were put back after an update, or when one needs you.")) }
+                }
+                SettingsGroup(L("Your icons")) {
+                    let count = library.applied.count, lost = lost
+                    Row(count == 0 ? L("No icons changed yet") : lost == 0 ? L("All icons are in place: %d", count) : L("Icons that are gone: %d", lost)) {
+                        if lost > 0 { Button(L("Put back…")) { Task { @MainActor in await library.reapply(quietly: false); look() } }.disabled(studio.isBusy) } else if count > 0 { Button(L("Check now")) { look() } }
+                    }
+                    MenuRow(L("Apps that a theme has no icon for"), Binding(get: { settings.values.fills }, set: { new in settings.change { $0.fills = new } }), Filling.allCases.map { ($0, $0.title) })
+                    SwitchRow(L("Put icons back after updates"), Binding(get: { settings.values.reapplies }, set: { on in settings.change { $0.reapplies = on } }))
+                    Note(L("An update of an app brings its own icon back. Ikooniko notices this and puts yours back. For that it keeps running out of sight when you close the window; Quit Ikooniko stops it."))
+                    Row(L("You still see an old icon")) { Button(L("Restart the Dock")) { Library.restartDock() } }
+                    Row(L("Changing apps is not allowed")) { Button(L("Open System Settings")) { Permission.open() } }
+                    Row(L("Back to how it was")) { Button(L("Restore everything…")) { asksRestore = true }.disabled(library.applied.isEmpty || studio.isBusy) }
+                }
+                SettingsGroup(L("Icons that change by themselves")) {
+                    let values = settings.values
+                    MenuRow(L("Change by themselves"), Binding(get: { values.follows }, set: { new in settings.change { $0.follows = new } }), Follow.Kind.allCases.map { ($0, $0.title) })
+                    switch values.follows {
+                    case .nothing: Note(L("Off: your icons only change when you click Apply."))
+                    case .wallpaper: Note(L("Icons that you matched get the colours of your new wallpaper, at most every half hour."))
+                    case .appearance:
+                        MenuRow(L("Theme when light"), Binding(get: { values.lightPack }, set: { new in settings.change { $0.lightPack = new } }), themes(values.lightPack))
+                        MenuRow(L("Theme when dark"), Binding(get: { values.darkPack }, set: { new in settings.change { $0.darkPack = new } }), themes(values.darkPack))
+                        Row(L("Put the theme of now on your Mac")) { Button(L("Try it first")) { if let pack = Follow.pack(Follow.isDark ? values.darkPack : values.lightPack) { studio.tryOut(pack) } } }
+                        Note(L("Icons with one of these two themes change along when your Mac turns light or dark."))
+                    }
+                    if values.follows != .nothing { Note(L("Your Dock disappears for a moment then. Icons you made yourself, and apps that need your password, stay as they are. For this Ikooniko keeps running out of sight.")) }
+                }
+                SettingsGroup(L("Backup")) {
+                    Row(L("Keep everything in one file")) { Button(L("Save…")) { studio.askBackup() } }
+                    Row(L("Put a backup back")) { Button(L("Choose…")) { studio.askReadBackup() } }
+                    Note(L("With your settings, library, themes and which icon goes where. Handy for a new Mac. Your icons first wait until you click Apply."))
+                }
+                SettingsGroup(L("The family")) {
+                    if NuvikoFamily.nuvikoPlace != nil {
+                        Row(L("All apps in one place")) { Button(L("Open Nuviko")) { NuvikoFamily.openNuviko() } }
+                        Note(L("Nuviko updates Ikooniko and the other apps, and gives them all the same style."))
+                    } else {
+                        Row(L("More apps in the same style")) { Button(L("Show them…")) { NuvikoFamily.openNuviko() } }
+                    }
+                }
+                SettingsGroup(L("Privacy")) {
+                    Note(L("No account, no ads, no tracking. Your images and settings stay on this Mac. Ikooniko only goes online to look for a new version, which you can turn off below, and to get an icon pack when you ask for one."))
+                    Row(L("Your images and settings")) { Button(L("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([AppInfo.support]) } }
+                }
+                SettingsGroup(L("About")) {
+                    Row(L("Help with everything")) { Button(L("Open the guide")) { GuideWindow.shared.open() } }
+                    Row(L("How it works")) { Button(L("Show me around")) { Tour.shared.start() } }
+                    UpdateSettings()
+                    Row(L("Ikooniko is free and stays free")) { CoffeeButton(dutch: NuvikoFamily.isDutch) }
+                    SwitchRow(L("Developer Mode"), Binding(get: { settings.values.developerMode }, set: { on in settings.change { $0.developerMode = on } }))
+                    Note(L("Adds technical details of apps, a history with errors, and tests to the sidebar. You do not need it to change icons."))
+                }
+            }
+            .frame(maxWidth: 560).padding(.vertical, 6).frame(maxWidth: .infinity)
+        }
+        .onAppear(perform: look)
+        .onReceive(library.$applied) { _ in DispatchQueue.main.async(execute: look) }
+        .alert(L("Restore all original icons?"), isPresented: $asksRestore) {
+            Button(L("Restore everything")) { studio.restoreEverything() }
+            Button(L("Cancel"), role: .cancel) {}
+        } message: { Text(L("All apps and folders get the icon back that they had before Ikooniko. Your styles and themes stay.")) }
+    }
+}

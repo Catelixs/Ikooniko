@@ -1,0 +1,37 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Secrets & local config
+.env
+.env.*
+*.p12
+*.mobileprovision
+*.provisionprofile
+
+# Local test output
+*.iko
+!Tests/Fixtures/*.iko
+
+# Built app and disk image
+dist/
+*.app
+
+# Notes that stay on this Mac
+CLAUDE.md
+PLAN.md
+docs/PLAN*.md
+docs/RELEASE-*.md
+docs/TESTPANEL-*.md
+docs/VEILIGHEID-*.md
+docs/ONDERZOEK-*.md
