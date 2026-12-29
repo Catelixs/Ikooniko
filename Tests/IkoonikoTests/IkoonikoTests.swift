@@ -590,6 +590,87 @@ struct IkoonikoTests {
         #expect(library.follow().isEmpty && library.notes[last.path] == nil)
     }
 
+    /// Renamed, and a new folder made with the old name: the icon belongs to the first one. Also when names shift: A to B, and B to C.
+    @Test @MainActor func aNewFolderWithTheOldName() async throws {
+        let library = Library.shared, studio = Studio.shared, files = FileManager.default
+        let a = try folder("Projects"), b = try folder("Projects 1"), c = work.appendingPathComponent("Projects 2")
+        try IconFile.set(Library.icon(green, for: a), a.path)
+        studio.add(folder: a.url); studio.add(folder: b.url)
+        await library.apply([(a, red), (b, green)])
+        library.follow()
+        try files.moveItem(at: b.url, to: c)
+        try files.moveItem(at: a.url, to: b.url)
+        try files.createDirectory(at: a.url, withIntermediateDirectories: true)
+        studio.follow()
+        #expect(library.applied[a.path] == nil && library.applied[b.path]?.design == red && library.applied[c.path]?.design == green)
+        #expect(library.lost.isEmpty && library.follow().isEmpty)
+        // The icon from before Ikooniko went along with the right one.
+        await library.apply([(.folder(b.url), nil), (.folder(c), nil)])
+        #expect(try pixel(icon(.folder(b.url))).greenComponent > 0.9 && !IconFile.isSet(c.path))
+        for path in [a.path, b.path, c.path] { library.removeFolder(path) }
+    }
+
+    /// Only capitals changed: for macOS that is the same place, for a list of names it is another one.
+    @Test @MainActor func otherCapitals() async throws {
+        let library = Library.shared, studio = Studio.shared, target = try folder("holiday")
+        studio.add(folder: target.url)
+        await library.apply([(target, red)])
+        library.follow()
+        let new = work.appendingPathComponent("Holiday")
+        try FileManager.default.moveItem(at: target.url, to: new)
+        studio.drop([new])
+        #expect(library.folders.filter { $0.lowercased() == new.path.lowercased() } == [new.path])
+        #expect(library.applied[new.path]?.design == red && library.applied[target.path] == nil)
+        await library.apply([(.folder(new), nil)])
+        #expect(!IconFile.isSet(new.path))
+        library.removeFolder(new.path)
+    }
+
+    /// A picture that is dropped right after a folder was renamed still goes on that folder.
+    @Test @MainActor func changesAfterRenaming() async throws {
+        let library = Library.shared, studio = Studio.shared, target = try folder("Before"), new = work.appendingPathComponent("After")
+        studio.add(folder: target.url)
+        await library.apply([(target, red)])
+        library.follow()
+        try FileManager.default.moveItem(at: target.url, to: new)
+        studio.follow(isSure: true)
+        #expect(studio.selected.map(\.path) == [new.path] && studio.target(target.path) == nil)
+        studio.change { $0.colour = "#123456" }
+        #expect(studio.drafts[new.path]?.colour == "#123456")
+        studio.forgetDrafts()
+        await library.apply([(.folder(new), nil)])
+        library.removeFolder(new.path)
+    }
+
+    /// An icon that was kept for something that was never changed must not end up on what comes in its place.
+    @Test @MainActor func noIconOfAnother() async throws {
+        let library = Library.shared, target = try folder("Plain"), other = try folder("Taken"), files = FileManager.default
+        try IconFile.set(Library.icon(green, for: other), other.path)
+        try IconFile.keepBackup(other.path)
+        library.addFolders([target.url])
+        await library.apply([(target, red)])
+        library.follow()
+        try files.removeItem(at: other.url)
+        try files.moveItem(at: target.url, to: other.url)
+        #expect(library.follow() == [target.path: other.path])
+        await library.apply([(other, nil)])
+        #expect(!IconFile.isSet(other.path))
+        library.removeFolder(other.path)
+    }
+
+    /// An app that was put aside and then thrown away: looking for it stops, or Ikooniko would read all apps again every half minute.
+    @Test @MainActor func stopsLookingForWhatIsGone() async throws {
+        let library = Library.shared, app = work.appendingPathComponent("Gone.app"), aside = work.appendingPathComponent("Aside 2.app")
+        try FileManager.default.createDirectory(at: app.appendingPathComponent("Contents"), withIntermediateDirectories: true)
+        await library.apply([(.app(app), red)])
+        library.follow()
+        try FileManager.default.moveItem(at: app, to: aside)
+        #expect(library.follow().isEmpty && library.isWaitingForMoved)
+        try FileManager.default.removeItem(at: aside)
+        #expect(library.follow().isEmpty && !library.isWaitingForMoved)
+        library.removeApp(app.path)
+    }
+
     /// An update takes an app away for a moment: that is not the same as moving it.
     @Test @MainActor func followsAnAppOnlyAfterAWhile() async throws {
         let library = Library.shared, app = work.appendingPathComponent("Moving.app"), aside = work.appendingPathComponent("Aside.app")

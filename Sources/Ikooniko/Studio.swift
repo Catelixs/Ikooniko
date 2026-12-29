@@ -169,6 +169,12 @@ final class Studio: ObservableObject {
     private var isRefreshing = false, refreshesAgain = false, looksAgain = false
 
     func carry(_ moved: [String: String]) {
+        // Also in the lists, or what is chosen would be nowhere until they are read again.
+        func now(_ list: [Target]) -> [Target] {
+            var seen = Set<String>()
+            return list.map { target in moved[target.path].map { target.isFolder ? .folder(URL(fileURLWithPath: $0)) : .app(URL(fileURLWithPath: $0)) } ?? target }.filter { seen.insert($0.path).inserted }
+        }
+        (apps, folders) = (now(apps), now(folders))
         drafts = Self.carried(drafts, moved)
         undoStack = undoStack.map { Self.carried($0, moved) }
         redoStack = redoStack.map { Self.carried($0, moved) }

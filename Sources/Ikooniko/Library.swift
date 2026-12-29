@@ -78,7 +78,7 @@ final class Library: ObservableObject {
     /// Apps that macOS did not even let the administrator change; asking for a password again does not help.
     private(set) var closed: Set<String> = []
     /// See Moved.swift.
-    private(set) var notes: [String: Data] = [:]
+    private(set) var notes: [String: Moved.Note] = [:]
     /// In a file of their own: they are large, and only change when something is added or moved.
     private let notesFile: URL
     /// Apps that were not there, and since when.
@@ -105,7 +105,7 @@ final class Library: ObservableObject {
         journal = folder.appendingPathComponent("busy.json")
         notesFile = folder.appendingPathComponent("places.plist")
         // Without it, or with a damaged one, new notes are made of everything that is still in its place.
-        notes = (try? Data(contentsOf: notesFile)).flatMap { try? PropertyListDecoder().decode([String: Data].self, from: $0) } ?? [:]
+        notes = (try? Data(contentsOf: notesFile)).flatMap { try? PropertyListDecoder().decode([String: Moved.Note].self, from: $0) } ?? [:]
         let (document, wasDamaged) = Kept.read(Document.self, file)
         if let document {
             (applied, folders, styles, packs) = (document.applied, document.folders, document.styles, document.packs)
@@ -169,16 +169,18 @@ final class Library: ObservableObject {
     // MARK: Lists
 
     /// Everything that is known about a place goes to the new one.
-    func relocate(_ moved: [String: String], _ new: [String: Data]) {
+    func relocate(_ moved: [String: String], _ new: [String: Moved.Note]) {
         guard !moved.isEmpty || new != notes else { return }
         notes = new
         defer { writeNotes() }
         if !moved.isEmpty {
             var changed = applied
-            for (old, new) in moved {
-                guard let item = changed.removeValue(forKey: old) else { continue }
+            let known = moved.filter { applied[$0.key] != nil }
+            for old in known.keys { changed[old] = nil }
+            IconFile.carry(known)
+            for (old, new) in known {
+                guard let item = applied[old] else { continue }
                 changed[new] = item
-                IconFile.carry(from: old, to: new)
                 // An app that is not in the usual place any more is only in the list when it is known here.
                 if !item.isFolder, !apps.contains(old), !apps.contains(new) { apps.append(new) }
             }
@@ -187,7 +189,7 @@ final class Library: ObservableObject {
             closed = Set(closed.map { moved[$0] ?? $0 })
             waiting.removeAll { moved[$0.path] != nil }
             applied = changed
-            save()
+            if save() { IconFile.leave(known) }
         }
     }
 
@@ -476,6 +478,8 @@ final class Library: ObservableObject {
     }
 
     @MainActor func reapply(quietly: Bool = true) async {
+        // A folder with the name of another one that was renamed did not lose its icon.
+        if self === Library.shared { Studio.shared.follow() }
         let changes = lost.compactMap { target in applied[target.path].map { (target: target, design: Optional($0.design)) } }
         // Meanwhile put back or removed by someone.
         waiting.removeAll { target in !changes.contains { $0.target == target } }

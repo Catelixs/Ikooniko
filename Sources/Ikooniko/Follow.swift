@@ -60,6 +60,7 @@ final class Follow {
         let kind = settings.values.follows
         guard kind != .nothing, library.progress == nil, !AppInfo.wasReplaced else { return }
         if kind == .wallpaper, Date().timeIntervalSince(last) < Self.pause { return }
+        Studio.shared.follow()
         // Something that waits for Apply is someone's newest idea.
         let drafts = Studio.shared.drafts, items = library.applied.filter { path, _ in drafts[path] == nil && !refused.contains(path) }
         let new: [String: Design]

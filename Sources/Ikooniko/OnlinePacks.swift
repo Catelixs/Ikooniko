@@ -48,7 +48,9 @@ final class OnlinePacks: ObservableObject {
                 try await install(source, from: file)
             } catch {
                 // Stopped after unpacking: nothing is left behind that nobody sees.
-                if !Library.shared.packs.contains(where: { $0.id == source.id }) { Self.remove(source.id) }
+                // Except for one that was removed just now: undo can still bring that back.
+                let library = Library.shared, isRemoved = library.removed.contains { if case .pack(let pack) = $0.item { return pack.id == source.id } else { return false } }
+                if !library.packs.contains(where: { $0.id == source.id }), !isRemoved { Self.remove(source.id) }
                 guard !Task.isCancelled else { return }
                 Log.add(.error, L("%@ could not be fetched", source.name), String(describing: error))
                 Library.shared.message = L("%@ could not be fetched. Try again later.", source.name)
