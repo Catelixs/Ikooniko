@@ -690,6 +690,9 @@ struct IkoonikoTests {
     /// Removed by accident: undo brings it back in the same place, the last one first.
     @Test @MainActor func removedComesBack() throws {
         let library = Library.shared, studio = Studio.shared
+        // Other tests share this library: what they removed is not what this one brings back.
+        let found = (Set(library.styles.map(\.id)), Set(library.packs.map(\.id)))
+        while let old = library.removed.last { library.bringBack(old) }
         let ids = ["C", "B", "A"].map { library.addStyle($0, red) }, before = library.styles, packs = library.packs
         library.addPack(Pack(id: "test.undo", name: "Undo", apps: red))
         studio.tab = .library
@@ -710,6 +713,8 @@ struct IkoonikoTests {
         library.removePack("test.undo")
         for id in ids { library.removeStyle(id) }
         #expect(library.packs == packs)
+        for style in library.styles where !found.0.contains(style.id) { library.removeStyle(style.id) }
+        for pack in library.packs where !found.1.contains(pack.id) { library.removePack(pack.id) }
         library.showsRemoved = false
         studio.tab = .apps
     }
