@@ -73,6 +73,12 @@ final class Library: ObservableObject {
     @Published var byHand: [HandWork] = []
     /// Apps that macOS did not even let the administrator change; asking for a password again does not help.
     private(set) var closed: Set<String> = []
+    /// See Moved.swift.
+    private(set) var notes: [String: Data] = [:]
+    /// In a file of their own: they are large, and only change when something is added or moved.
+    private let notesFile: URL
+    /// Apps that were not there, and since when.
+    var missing: [String: Date] = [:]
     /// What macOS stopped, to try again.
     private(set) var refused: [(target: Target, design: Design?)] = []
     /// Something in the Dock got another icon. The Dock often shows the old one until it starts again.
@@ -93,6 +99,9 @@ final class Library: ObservableObject {
     init(in folder: URL = AppInfo.support) {
         file = folder.appendingPathComponent("library.json")
         journal = folder.appendingPathComponent("busy.json")
+        notesFile = folder.appendingPathComponent("places.plist")
+        // Without it, or with a damaged one, new notes are made of everything that is still in its place.
+        notes = (try? Data(contentsOf: notesFile)).flatMap { try? PropertyListDecoder().decode([String: Data].self, from: $0) } ?? [:]
         let (document, wasDamaged) = Kept.read(Document.self, file)
         if let document {
             (applied, folders, styles, packs) = (document.applied, document.folders, document.styles, document.packs)
@@ -154,6 +163,36 @@ final class Library: ObservableObject {
     var usedImages: Set<String> { Set(images + (applied.values.map(\.design) + styles.map(\.design) + packs.flatMap(\.designs)).flatMap(\.images)) }
 
     // MARK: Lists
+
+    /// Everything that is known about a place goes to the new one.
+    func relocate(_ moved: [String: String], _ new: [String: Data]) {
+        guard !moved.isEmpty || new != notes else { return }
+        notes = new
+        defer { writeNotes() }
+        if !moved.isEmpty {
+            var changed = applied
+            for (old, new) in moved {
+                guard let item = changed.removeValue(forKey: old) else { continue }
+                changed[new] = item
+                IconFile.carry(from: old, to: new)
+                // An app that is not in the usual place any more is only in the list when it is known here.
+                if !item.isFolder, !apps.contains(old), !apps.contains(new) { apps.append(new) }
+            }
+            func places(_ list: [String]) -> [String] { var seen = Set<String>(); return list.map { moved[$0] ?? $0 }.filter { seen.insert($0).inserted } }
+            (folders, apps) = (places(folders), places(apps))
+            closed = Set(closed.map { moved[$0] ?? $0 })
+            waiting.removeAll { moved[$0.path] != nil }
+            applied = changed
+            save()
+        }
+    }
+
+    private func writeNotes() {
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        try? FileManager.default.createDirectory(at: AppInfo.support, withIntermediateDirectories: true)
+        try? encoder.encode(notes).write(to: notesFile, options: .atomic)
+    }
 
     func addFolders(_ urls: [URL]) {
         let known = Set(folders + Target.knownFolders.map(\.path)), new = urls.map(\.standardizedFileURL.path).filter { !known.contains($0) }

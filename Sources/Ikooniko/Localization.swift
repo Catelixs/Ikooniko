@@ -15,6 +15,7 @@ enum Translations {
     }
 
     static let dutch: [String: String] = [
+        "Found again in its new place: %@": "Teruggevonden op de nieuwe plek: %@",
         "Changed: %d. Apps that need your password were skipped.": "Veranderd: %d. Apps waar je wachtwoord voor nodig is, zijn overgeslagen.",
         "Press ⌫ now": "Druk nu op ⌫",
         "Press ⌘V, or ⌫ when it says so next to the app. macOS can ask for your password.": "Druk op ⌘V, of op ⌫ als dat bij de app staat. macOS kan om je wachtwoord vragen.",

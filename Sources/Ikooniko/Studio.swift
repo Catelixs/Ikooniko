@@ -120,7 +120,8 @@ final class Studio: ObservableObject {
     let library = Library.shared
 
     private init() {
-        guard let kept = Kept.read([String: Lenient<Design>].self, Self.draftsFile).value else { return }
+        let moved = library.follow()
+        guard let kept = Kept.read([String: Lenient<Design>].self, Self.draftsFile).value.map({ Dictionary($0.map { (moved[$0.key] ?? $0.key, $0.value) }) { first, _ in first } }) else { return }
         // What is on the Mac already, is not a change any more.
         drafts = kept.compactMapValues(\.value).filter { $0.key == Target.creator.path || FileManager.default.fileExists(atPath: $0.key) && library.applied[$0.key]?.design != $0.value }
     }
@@ -142,12 +143,25 @@ final class Studio: ObservableObject {
     // MARK: Lists
 
     /// Reading the apps now, and whether to do it once more after that.
-    private var isRefreshing = false, refreshesAgain = false
+    private var isRefreshing = false, refreshesAgain = false, looksAgain = false
+
+    func carry(_ moved: [String: String]) {
+        drafts = Self.carried(drafts, moved)
+        undoStack = undoStack.map { Self.carried($0, moved) }
+        redoStack = redoStack.map { Self.carried($0, moved) }
+        (chosenApps, chosenFolders) = (chosenApps.map { moved[$0] ?? $0 }, chosenFolders.map { moved[$0] ?? $0 })
+    }
 
     func refresh() {
         // At the start this is asked twice right after each other.
         guard !isRefreshing else { refreshesAgain = true; return }
         isRefreshing = true
+        follow()
+        // An app that is gone can be an update or a move; a bit later that is clear.
+        if library.isWaitingForMoved, !looksAgain {
+            looksAgain = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + Library.patience + 1) { [weak self] in self?.looksAgain = false; self?.refresh() }
+        }
         let known = Target.knownFolders + library.folders.filter { FileManager.default.fileExists(atPath: $0) }.map { .folder(URL(fileURLWithPath: $0)) }, nowInDock = Target.dock()
         // The whole window is drawn again after a change, so only when there is one.
         if folders != known { folders = known }
@@ -408,6 +422,7 @@ final class Studio: ObservableObject {
 
     /// Everything Ikooniko ever changed, also what is not in the list any more.
     func restoreEverything() {
+        follow(isSure: true)
         let all = library.applied.compactMap { path, item -> Target? in
             guard FileManager.default.fileExists(atPath: path) else { return nil }
             let url = URL(fileURLWithPath: path)
@@ -514,6 +529,8 @@ final class Studio: ObservableObject {
 
     /// Pictures, folders, apps and packs can all be dropped on the window.
     @discardableResult func drop(_ urls: [URL], on target: Target? = nil) -> Bool {
+        // Something that was renamed and is dropped here again is the same thing, not a new one.
+        follow(isSure: true)
         var used = false
         var images: [URL] = [], newFolders: [URL] = [], packs: [URL] = []
         for url in urls {
@@ -584,6 +601,7 @@ final class Studio: ObservableObject {
 
     /// All in one go: with hundreds of folders, one by one would make the window stand still.
     private func add(folders urls: [URL], adding: Bool) {
+        follow(isSure: true)
         library.addFolders(urls)
         let known = Dictionary(folders.map { ($0.path, $0) }) { first, _ in first }
         folders = Target.knownFolders + library.folders.map { known[$0] ?? .folder(URL(fileURLWithPath: $0)) }

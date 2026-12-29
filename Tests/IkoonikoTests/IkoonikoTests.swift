@@ -18,7 +18,9 @@ struct IkoonikoTests {
     }
 
     /// Throws away what earlier runs left behind, once, and what this one leaves when it is done.
+    /// Not with IKOONIKO_PARTS: then several parts run next to each other, and this would throw away what another one is using.
     private static let tidy: Void = {
+        guard ProcessInfo.processInfo.environment["IKOONIKO_PARTS"] == nil else { return }
         let files = FileManager.default, place = files.temporaryDirectory
         func clean() {
             for name in (try? files.contentsOfDirectory(atPath: place.path)) ?? [] where ["ikooniko-test-", "ikooniko-stress-", "ikooniko-online-", "Ikooniko-Download-", "Ikooniko-Online-"].contains(where: name.hasPrefix) {
@@ -554,6 +556,54 @@ struct IkoonikoTests {
         library.byHand = []
         // Without an icon of its own there is nothing to paste.
         #expect(HandWork(target: try folder("Plain by hand"), design: nil).icon == nil)
+    }
+
+    /// A folder with another name or in another place keeps its icon, its way back and the changes that wait for Apply.
+    @Test @MainActor func followsAMovedFolder() async throws {
+        let library = Library.shared, studio = Studio.shared, target = try folder("School"), inside = try folder("School/Maths")
+        try IconFile.set(Library.icon(green, for: target), target.path)
+        studio.add(folder: target.url)
+        library.addFolders([inside.url])
+        await library.apply([(target, red), (inside, red)])
+        library.follow()
+        studio.put(Design { $0.base = .folder; $0.colour = "#123456"; $0.fill = .solid }, on: [target])
+        let new = work.appendingPathComponent("Old school"), other = work.appendingPathComponent("Archive", isDirectory: true)
+        try FileManager.default.moveItem(at: target.url, to: new)
+        studio.follow()
+        #expect(library.applied[target.path] == nil && library.applied[new.path]?.design == red && !library.folders.contains(target.path))
+        #expect(library.applied[new.path + "/Maths"]?.design == red && library.folders.contains(new.path + "/Maths"))
+        #expect(studio.drafts[new.path]?.colour == "#123456" && studio.drafts[target.path] == nil)
+        // Again, now to another folder; dropping it on the window does not make it a new one.
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        let last = other.appendingPathComponent("School")
+        try FileManager.default.moveItem(at: new, to: last)
+        studio.drop([last])
+        #expect(library.applied[last.path]?.design == red && library.folders.filter { $0 == last.path }.count == 1)
+        #expect(Library(in: AppInfo.support).applied[last.path]?.design == red)
+        studio.forgetDrafts()
+        await library.apply([(.folder(last), nil), (.folder(last.appendingPathComponent("Maths")), nil)])
+        #expect(try pixel(icon(.folder(last))).greenComponent > 0.9 && !IconFile.isSet(last.path + "/Maths"))
+        // Thrown away: nothing to find, and nothing breaks.
+        try FileManager.default.removeItem(at: last)
+        #expect(library.follow().isEmpty)
+        library.removeFolder(last.path); library.removeFolder(last.path + "/Maths")
+        #expect(library.follow().isEmpty && library.notes[last.path] == nil)
+    }
+
+    /// An update takes an app away for a moment: that is not the same as moving it.
+    @Test @MainActor func followsAnAppOnlyAfterAWhile() async throws {
+        let library = Library.shared, app = work.appendingPathComponent("Moving.app"), aside = work.appendingPathComponent("Aside.app")
+        try FileManager.default.createDirectory(at: app.appendingPathComponent("Contents"), withIntermediateDirectories: true)
+        await library.apply([(.app(app), red)])
+        library.follow()
+        try FileManager.default.moveItem(at: app, to: aside)
+        #expect(library.follow().isEmpty && library.isWaitingForMoved && library.applied[app.path] != nil)
+        library.missing[app.path] = Date(timeIntervalSinceNow: -Library.patience - 1)
+        #expect(library.follow() == [app.path: aside.path] && library.apps.contains(aside.path) && !library.isWaitingForMoved)
+        for path in ["/Applications/.App.app", "/private/var/x/App.app", "/Users/a/Library/Caches/App.app", "/Applications/App.app.old"] { #expect(!Moved.isHome(ofApp: path)) }
+        #expect(Moved.isHome(ofApp: "/Applications/Games/App.app"))
+        await library.apply([(.app(aside), nil)])
+        library.removeApp(aside.path)
     }
 
     /// B-13: icons that did change are not called unchanged.
