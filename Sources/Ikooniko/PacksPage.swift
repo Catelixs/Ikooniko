@@ -7,7 +7,6 @@ struct PacksPage: View {
     @ObservedObject private var backdrop = Backdrop.shared
     @Environment(\.style) private var style
     @Local private var isMaking = false
-    @Local private var changing: Pack?
 
     private var chosen: Pack? { (library.packs + backdrop.packs + Looks.packs).first { $0.id == studio.packID } }
 
@@ -22,7 +21,12 @@ struct PacksPage: View {
         .padding(.horizontal, 24)
         .onAppear { if chosen == nil { studio.packID = (library.packs.first ?? Looks.packs[0]).id } }
         .sheet(isPresented: $isMaking) { MakePack(studio: studio, library: library) }
-        .background { Color.clear.sheet(item: $changing) { EditPack(pack: $0, studio: studio, library: library) } }
+        // The panel on the right is about something that was found.
+        .onChange(of: studio.search) {
+            let wanted = Wanted(studio.search), found = (library.packs + backdrop.packs + Looks.packs).filter { $0.fits(wanted) }
+            if !wanted.isEmpty, let first = found.first, !found.contains(where: { $0.id == studio.packID }) { studio.packID = first.id }
+        }
+        .background { Color.clear.sheet(item: $studio.changing) { EditPack(pack: $0, studio: studio, library: library) } }
         .sheet(item: $studio.question) { FillSheet(question: $0, studio: studio) }
     }
 
@@ -99,7 +103,7 @@ struct PacksPage: View {
                     Button { studio.start(pack, appliesNow: true) } label: { Label(L("Apply right away"), systemImage: "checkmark").frame(maxWidth: .infinity) }.disabled(matches.isEmpty || studio.isBusy)
                     Note(L("With Try it first you see everything before anything changes, and you can leave icons out."))
                     if isMine {
-                        if !pack.id.hasPrefix(OnlinePacks.prefix) { Button { changing = pack } label: { Label(L("Change or update…"), systemImage: "pencil").frame(maxWidth: .infinity) } }
+                        if !pack.id.hasPrefix(OnlinePacks.prefix) { Button { studio.changing = pack } label: { Label(L("Change or update…"), systemImage: "pencil").frame(maxWidth: .infinity) } }
                         HStack {
                             Button { studio.export(pack) } label: { Label(L("Share…"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
                             Button { library.removePack(pack.id); studio.packID = Looks.packs[0].id } label: { Label(L("Remove"), systemImage: "trash").frame(maxWidth: .infinity) }

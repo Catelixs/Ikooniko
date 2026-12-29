@@ -437,6 +437,26 @@ enum Snapshots {
             ("signs", { studio.page = .styles; studio.tab = .folders; studio.chooseAllShown(); studio.addSigns(to: studio.folders) }),
             ("follow", { window.setContentSize(NSSize(width: 1240, height: 1700)); settings.change { $0.follows = .appearance }; studio.tab = .settings }),
             ("by-hand", { window.setContentSize(NSSize(width: 1240, height: 800)); look(.standard, .dark); Library.shared.byHand = studio.apps.filter { !$0.isProtected }.prefix(4).enumerated().map { HandWork(target: $1, design: Looks.all[10].app, icon: nil, isDone: $0 == 0) } }),
+            ("find-settings", { Library.shared.byHand = []; studio.forgetDrafts(); studio.tab = .settings; studio.search = "update" }),
+            ("find-nothing", { studio.search = "qqq" }),
+            ("find-light", { if let one = Setting.find("developer").first { studio.show(one) } }),
+            ("find-look", { if let one = Setting.find("transparency").first { studio.show(one) } }),
+            ("themes-open", { studio.tab = .themes }),
+            ("find-themes", { studio.search = "neon" }),
+            ("own-theme", {
+                studio.search = ""
+                if let folder = studio.folders.first(where: { !$0.isProtected }) { studio.put(Looks.all[13].design(isFolder: true), on: [folder]) }
+                let pack = Pack(name: "My theme", author: "Emma", icons: [.init(appName: "Other", design: Looks.all[10].app)])
+                Library.shared.addPack(pack); (studio.tab, studio.packID) = (.themes, pack.id)
+            }),
+            ("own-theme-change", { studio.changing = Library.shared.packs.first }),
+            ("own-theme-removed", { studio.changing = nil; if let pack = Library.shared.packs.first { Library.shared.removePack(pack.id) } }),
+            ("twins", {
+                // Two folders with one name, in the folder for test data.
+                let places = ["Work/School", "Home/School"].map { AppInfo.support.appendingPathComponent("Folders/" + $0, isDirectory: true) }
+                for place in places { try? FileManager.default.createDirectory(at: place, withIntermediateDirectories: true) }
+                studio.drop(places); if let last = studio.folders.last(where: { $0.name == "School" }) { studio.choose(last) }
+            }),
             ("guide", { Library.shared.byHand = []; GuideWindow.shared.open("paste") }),
             // Last: quitting has to work with this open.
             ("permission", { GuideWindow.shared.window?.close(); look(.standard, .dark); Library.shared.needsPermission = true })
@@ -458,6 +478,8 @@ enum Snapshots {
                 ("packs", { studio.forgetDrafts(); studio.tab = .themes; studio.packID = Looks.packs[5].id })
             ]
         }
+        // IKOONIKO_STEPS: only these, with commas between them.
+        if let only = ProcessInfo.processInfo.environment["IKOONIKO_STEPS"] { let names = only.split(separator: ",").map(String.init); steps = steps.filter { names.contains($0.0) } }
         func next(_ index: Int) {
             guard index < steps.count else { return NSApp.terminate(nil) }
             steps[index].1()

@@ -82,6 +82,8 @@ final class Studio: ObservableObject {
     @Published var tab = Tab.apps { didSet { if tab != oldValue { layer = nil; library.showsRemoved = false; search = ""; spot = nil } } }
     /// What someone looks for on the pages with settings and themes. Goes away with the page.
     @Published var search = ""
+    /// The theme of your own that is being changed.
+    @Published var changing: Pack?
     /// The setting that lights up. See Search.swift.
     @Published var spot: String?
     var spotEnd: DispatchWorkItem?
@@ -99,6 +101,14 @@ final class Studio: ObservableObject {
         let known = doubles ?? Set(Dictionary(grouping: folders) { $0.name.lowercased() }.filter { $0.value.count > 1 }.keys)
         doubles = known
         return known.contains(target.name.lowercased())
+    }
+
+    /// What tells it from the other one: the folder around it, or the whole place when that has the same name too.
+    func placeLabel(_ target: Target) -> String? {
+        guard isDouble(target) else { return nil }
+        func around(_ target: Target) -> String { target.url.deletingLastPathComponent().lastPathComponent }
+        let mine = around(target), isShared = folders.contains { $0 != target && $0.name.lowercased() == target.name.lowercased() && around($0) == mine }
+        return isShared ? target.place : mine
     }
     @Published private(set) var dock: [String] = []
     @Published private var chosenApps: [String] = []

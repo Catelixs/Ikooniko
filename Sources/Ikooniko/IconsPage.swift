@@ -40,7 +40,7 @@ struct IconsPage: View {
         } else {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], spacing: 8) {
                 ForEach(shown) { target in
-                    Cell(target: target, design: studio.design(for: target), isSelected: studio.selection.contains(target.path), isDraft: studio.drafts[target.path] != nil, isApplied: library.applied[target.path] != nil, showsPlace: studio.isDouble(target))
+                    Cell(target: target, design: studio.design(for: target), isSelected: studio.selection.contains(target.path), isDraft: studio.drafts[target.path] != nil, isApplied: library.applied[target.path] != nil, place: studio.placeLabel(target))
                         .contextMenu { TargetMenu(target: target, studio: studio, library: library) }
                 }
             }
@@ -59,7 +59,8 @@ private struct Cell: View {
     let isSelected: Bool
     let isDraft: Bool
     let isApplied: Bool
-    var showsPlace = false
+    /// Only when another folder has the same name.
+    var place: String?
     @Environment(\.style) private var style
     @Local private var isHovered = false
     @Local private var isTargeted = false
@@ -77,13 +78,13 @@ private struct Cell: View {
                         else if isApplied { Image(systemName: "checkmark.circle.fill").font(.system(size: 12)).symbolRenderingMode(.palette).foregroundStyle(style.onAccent, style.accentColor) }
                     }
                 let weight: Font.Weight = isSelected ? .semibold : .regular
-                if showsPlace {
+                if let place {
                     // As high as two lines of a name.
                     ZStack(alignment: .top) {
                         Text(" ").lineLimit(2, reservesSpace: true).font(.system(size: 11)).hidden()
                         VStack(spacing: 0) {
                             Text(target.name).font(.system(size: 11, weight: weight)).lineLimit(1)
-                            Text(target.place).font(.system(size: 10)).foregroundColor(.secondary).lineLimit(1).truncationMode(.head)
+                            Text(place).font(.system(size: 10)).foregroundColor(.secondary).lineLimit(1).truncationMode(.head)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -97,7 +98,7 @@ private struct Cell: View {
         .buttonStyle(.plain).onHover { isHovered = $0 }
         .onDrop(of: target.isProtected ? [] : Drop.types, isTargeted: $isTargeted) { Drop.handle($0, on: target) }
         .help(target.isProtected ? target.lockedReason : (isDraft ? L("%@: not on your Mac yet", target.name) : target.name) + (target.isFolder ? "\n" + target.place : ""))
-        .accessibilityLabel(showsPlace ? target.name + ", " + target.place : target.name).accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityLabel(place.map { target.name + ", " + $0 } ?? target.name).accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

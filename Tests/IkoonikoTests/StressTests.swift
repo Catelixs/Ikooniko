@@ -87,6 +87,24 @@ extension IkoonikoTests {
         studio.refresh()
     }
 
+    /// The folder around a thousand known folders gets another name, back and forth.
+    @Test @MainActor func aThousandFoldersMove() throws {
+        let home = try home("moving"), old = home.appendingPathComponent("Old", isDirectory: true), new = home.appendingPathComponent("New", isDirectory: true), library = Library.shared
+        defer { try? FileManager.default.removeItem(at: home) }
+        library.addFolders(try folders(1000, in: old))
+        library.follow()
+        let start = Date()
+        try FileManager.default.moveItem(at: old, to: new)
+        #expect(library.follow().count == 1000)
+        print("STRESS 1000 folders moved:", Int(Date().timeIntervalSince(start) * 1000), "ms")
+        #expect(Date().timeIntervalSince(start) < 3)
+        let quiet = Date()
+        #expect(library.follow().isEmpty)
+        print("STRESS nothing moved:", Int(Date().timeIntervalSince(quiet) * 1000), "ms")
+        #expect(library.folders.filter { $0.contains("/New/") }.count == 1000 && !library.folders.contains { $0.contains("/Old/") })
+        for path in library.folders where path.contains("ikooniko-stress-moving") { library.removeFolder(path) }
+    }
+
     @Test @MainActor func manyImages() async throws {
         let home = try home("images"), studio = Studio.shared, library = Library.shared
         defer { try? FileManager.default.removeItem(at: home) }

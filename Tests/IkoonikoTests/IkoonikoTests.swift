@@ -654,6 +654,7 @@ struct IkoonikoTests {
         #expect(!studio.isDouble(target))
         studio.add(folder: twin.url)
         #expect(studio.isDouble(target) && studio.isDouble(twin) && !studio.isDouble(new) && twin.place != target.place)
+        #expect(studio.placeLabel(twin) == "Else" && studio.placeLabel(new) == nil)
         studio.forgetDrafts()
         library.removePack("test.own")
         for one in [target, new, twin] { studio.remove(one) }

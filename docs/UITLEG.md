@@ -50,6 +50,13 @@ Klik rechts op een app of map → **Voorzieningen** (Services) → **Icoon veran
 
 Klik in Ikooniko rechts op de map en kies **Kies ook de mappen erin**. Ze krijgen dezelfde stijl. Een map die al een eigen stijl heeft, houdt die.
 
+Heb je een map een andere naam gegeven of verplaatst? Ikooniko vindt hem vanzelf terug, met zijn icoon. Hebben twee mappen dezelfde naam? Dan staat onder de naam in welke map ze zitten.
+
+<a id="search"></a>
+## Een instelling of thema zoeken
+
+Druk op **⌘F**. Bij **Instellingen** en **App-stijl** zoek je in alle instellingen, ook met andere woorden: "doorzichtig" vindt **Panelen**. Klik op een resultaat en Ikooniko brengt je erheen. Bij **Thema's** zoek je in alle thema's, op naam of maker.
+
 <a id="match"></a>
 ## Iconen laten matchen met je achtergrond
 
@@ -101,6 +108,15 @@ Ga naar Instellingen → **Iconen die vanzelf veranderen**.
 4. Tevreden? Klik op **Pas alles toe**.
 
 Het pakket komt in één keer van GitHub, dus niemand ziet welke apps je hebt. De pakketten zijn gemaakt door anderen, met de licentie GPL-3.0; de logo's zijn van de makers van de apps. Een nieuwe app erbij? Klik nog eens op **Probeer eerst** en hij doet mee.
+
+<a id="mytheme"></a>
+## Een eigen thema
+
+1. Open **Thema's** en klik op **Maak een thema**. Alles wat je hebt veranderd komt erin.
+2. Later meer iconen veranderd? Klik je thema aan en dan op **Aanpassen of bijwerken…**. Daar verander je ook de naam, en met **Werk bij met mijn iconen van nu** komen de nieuwe iconen in hetzelfde thema.
+3. Klik op **Deel…** om het aan iemand anders te geven.
+
+Per ongeluk een thema of een icoon uit je bibliotheek verwijderd? Klik onderin op **Maak ongedaan**, of druk op ⌘Z. Dat werkt tot je Ikooniko stopt.
 
 <a id="online"></a>
 ## Een kant-en-klaar icoon gebruiken

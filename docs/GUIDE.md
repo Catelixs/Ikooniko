@@ -50,6 +50,13 @@ Right-click an app or folder → **Services** → **Change Icon with Ikooniko**.
 
 Right-click the folder in Ikooniko and choose **Choose the folders inside too**. They get the same style. A folder that already has a style of its own keeps it.
 
+Did you rename or move a folder? Ikooniko finds it again by itself, with its icon. Do two folders have the same name? Then the folder they are in is shown below the name.
+
+<a id="search"></a>
+## Finding a setting or a theme
+
+Press **⌘F**. In **Settings** and **App style** you search all settings, also with other words: "transparency" finds **Panels**. Click a result and Ikooniko takes you there. In **Themes** you search all themes, by name or maker.
+
 <a id="match"></a>
 ## Matching icons with your wallpaper
 
@@ -101,6 +108,15 @@ Go to Settings → **Icons that change by themselves**.
 4. Happy with it? Click **Apply all**.
 
 The pack comes from GitHub in one piece, so nobody sees which apps you have. The packs are made by others under the GPL-3.0 licence; the logos belong to the makers of the apps. Did you install a new app? Click **Try it first** again and it joins in.
+
+<a id="mytheme"></a>
+## A theme of your own
+
+1. Open **Themes** and click **Make a theme of my icons**. Everything you changed goes into it.
+2. Changed more icons later? Click your theme and then **Change or update…**. There you also change the name, and with **Update with my icons of now** the new icons go into the same theme.
+3. Click **Share…** to give it to someone else.
+
+Removed a theme or an icon from your library by accident? Click **Undo** at the bottom, or press ⌘Z. That works until you quit Ikooniko.
 
 <a id="online"></a>
 ## Using a ready-made icon
