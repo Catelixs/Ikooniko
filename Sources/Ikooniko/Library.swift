@@ -114,6 +114,11 @@ final class Library: ObservableObject {
         guard let plan = try? JSONDecoder().decode(Plan.self, from: Data(contentsOf: journal)) else { try? FileManager.default.removeItem(at: journal); return }
         // Already back to its original: otherwise that would look like an update that took the icon away.
         for path in plan.back where applied[path] != nil && !IconFile.isSet(path) {
+            // Stopped right before the icon from before Ikooniko was put back. When that does not work now, it stays known.
+            if IconFile.backup(path) != nil {
+                guard (try? IconFile.restore(path)) != nil else { continue }
+                IconFile.dropBackup(path)
+            }
             applied[path] = nil
             try? FileManager.default.removeItem(at: Originals.file(path))
         }
@@ -236,7 +241,8 @@ final class Library: ObservableObject {
     /// Whether someone did in Finder what was asked. `since`: the icon that was there before.
     static func isPasted(_ work: HandWork, since: Date?) -> Bool {
         let now = IconFile.date(work.id)
-        return work.design == nil ? !IconFile.isSet(work.id) : now != nil && now != since
+        // The original can also be an icon that someone gave it before Ikooniko: that one is pasted too.
+        return work.design == nil && work.icon == nil ? !IconFile.isSet(work.id) : now != nil && now != since
     }
 
     func finish(_ work: HandWork) {
@@ -297,7 +303,8 @@ final class Library: ObservableObject {
                 // The first time, or when an update took the icon away: this is what it looks like by itself.
                 if design != nil, applied[target.path] == nil || !IconFile.isSet(target.path) {
                     hasNewOriginal = hasNewOriginal || applied[target.path] != nil
-                    try IconFile.keepBackup(target.path)
+                    // After an update there is no older icon to see any more, but the one that was kept is still the right one.
+                    if applied[target.path] == nil { try IconFile.keepBackup(target.path) }
                     Originals.remember(target)
                 }
                 var icon: NSImage?
@@ -345,7 +352,7 @@ final class Library: ObservableObject {
         if isSaved { try? FileManager.default.removeItem(at: journal) }
         if !failed.isEmpty, !isFollowing {
             message = L("This did not work for: %@", failed.prefix(4).joined(separator: ", ") + (failed.count > 4 ? "…" : ""))
-        } else if cancelled { message = IconFile.Problem.cancelled.localizedDescription }
+        } else if cancelled { message = Self.cancelled(done: done.count) }
         // Also when a folder failed: this is what someone can do something about.
         if !stopped.isEmpty {
             // One that did not follow the wallpaper still has a good icon.
@@ -359,6 +366,9 @@ final class Library: ObservableObject {
         if !done.isEmpty { IconFile.announce() }
         return done
     }
+
+    /// What to say when no password was given. Apps that need none can be done already.
+    static func cancelled(done: Int) -> String { done == 0 ? IconFile.Problem.cancelled.localizedDescription : L("Changed: %d. Apps that need your password were skipped.", done) }
 
     /// The window of macOS sounds alarming and does not say what it is for, so Ikooniko tells that first. False: leave these apps alone.
     @MainActor private static func explainPassword(_ names: [String]) -> Bool {

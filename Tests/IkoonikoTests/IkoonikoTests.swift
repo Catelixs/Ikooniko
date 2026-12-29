@@ -50,6 +50,7 @@ struct IkoonikoTests {
 
     private func icon(_ target: Target) -> CGImage? { Bitmap.draw(256, 256) { NSWorkspace.shared.icon(forFile: target.path).draw(in: $0) } }
     private let red = Design { $0.shape = .square; $0.fill = .solid; $0.colour = "#FF0000"; $0.content = .none }
+    private let green = Design { $0.shape = .square; $0.fill = .solid; $0.colour = "#00FF00"; $0.content = .none }
 
     // MARK: Designs
 
@@ -497,7 +498,6 @@ struct IkoonikoTests {
 
     @Test @MainActor func anOlderIconComesBack() async throws {
         let target = try folder("Older"), library = Library.shared
-        let green = Design { $0.shape = .square; $0.fill = .solid; $0.colour = "#00FF00"; $0.content = .none }
         try IconFile.set(Library.icon(green, for: target), target.path)
         await library.apply([(target, red)])
         await library.apply([(target, Design { $0.shape = .square; $0.fill = .solid; $0.colour = "#0000FF"; $0.content = .none })])
@@ -517,6 +517,49 @@ struct IkoonikoTests {
         await library.reapply()
         #expect(IconFile.isSet(target.path) && !library.lost.contains { $0.path == target.path })
         await library.apply([(target, nil)])
+    }
+
+    /// B-12: the icon someone had before Ikooniko stays safe when an update takes the icon of Ikooniko away.
+    @Test @MainActor func anOlderIconSurvivesAnUpdate() async throws {
+        let target = try folder("Older after update"), library = Library.shared
+        try IconFile.set(Library.icon(green, for: target), target.path)
+        await library.apply([(target, red)])
+        try FileManager.default.removeItem(at: target.url)
+        _ = try folder("Older after update")
+        await library.reapply()
+        #expect(try pixel(icon(target)).redComponent > 0.9)
+        await library.apply([(target, nil)])
+        #expect(IconFile.isSet(target.path) && IconFile.backup(target.path) == nil)
+        #expect(try pixel(icon(target)).greenComponent > 0.9)
+    }
+
+    /// B-11: an app that only Finder may change gets the icon back that it had before Ikooniko, not only the standard one.
+    @Test @MainActor func anOlderIconIsPastedInFinder() async throws {
+        let target = try folder("Older by hand"), library = Library.shared
+        try IconFile.set(Library.icon(green, for: target), target.path)
+        await library.apply([(target, red)])
+        let work = HandWork(target: target, design: nil), before = IconFile.date(target.path)
+        let older = try #require(work.icon)
+        #expect(try pixel(Bitmap.draw(256, 256) { older.draw(in: $0) }).greenComponent > 0.9)
+        #expect(!Library.isPasted(work, since: before))
+        // Someone removes the icon, as for other apps: that is not done yet, and the older one is still safe.
+        #expect(NSWorkspace.shared.setIcon(nil, forFile: target.path, options: []))
+        #expect(!Library.isPasted(work, since: before) && IconFile.backup(target.path) != nil)
+        try IconFile.set(older, target.path)
+        #expect(Library.isPasted(work, since: before))
+        library.byHand = [work]
+        library.finish(work)
+        #expect(library.applied[target.path] == nil && IconFile.backup(target.path) == nil)
+        #expect(try pixel(icon(target)).greenComponent > 0.9)
+        library.byHand = []
+        // Without an icon of its own there is nothing to paste.
+        #expect(HandWork(target: try folder("Plain by hand"), design: nil).icon == nil)
+    }
+
+    /// B-13: icons that did change are not called unchanged.
+    @Test func skippedIsNotNothing() {
+        #expect(Library.cancelled(done: 0) == L("Nothing was changed: the password was not given."))
+        #expect(Library.cancelled(done: 2) != Library.cancelled(done: 0))
     }
 
     @Test @MainActor func signatureOfAppStaysValid() async throws {
@@ -666,7 +709,7 @@ struct IkoonikoTests {
         #expect(Library.isPasted(work, since: nil) && !Library.isPasted(work, since: IconFile.date(target.path)))
         studio.finished(work)
         #expect(library.applied[target.path]?.design == red && studio.pending.isEmpty && library.byHand.allSatisfy(\.isDone))
-        let back = HandWork(target: target, design: nil, icon: nil)
+        let back = HandWork(target: target, design: nil)
         #expect(!Library.isPasted(back, since: nil))
         library.byHand = []
         // "Leave as they are" only forgets the changes.

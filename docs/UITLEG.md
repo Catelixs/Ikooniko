@@ -19,7 +19,7 @@ Sommige apps beschermt macOS extra, zoals die van Adobe en Microsoft. Die mag al
 
 - **Er gebeurt niets?** Klik het kleine icoon nog eens aan, zodat je de rand ziet, en druk weer op ⌘V.
 - **Iets anders gekopieerd?** Klik op **Open opnieuw**. Dan staat het icoon weer klaar.
-- **Het originele icoon terug?** Klik het kleine icoon aan en druk op ⌫.
+- **Het originele icoon terug?** Klik het kleine icoon aan en druk op ⌫. Had de app al een eigen icoon vóór Ikooniko? Dan zegt Ikooniko dat je ⌘V moet drukken, en komt dat icoon terug.
 - **Het venster gaat niet vanzelf dicht?** macOS vraagt één keer of Ikooniko de Finder mag bedienen. Nee gezegd? Zet het aan bij Systeeminstellingen → Privacy en beveiliging → Automatisering. Zonder werkt alles ook, dan sluit je het venster zelf.
 
 <a id="permission"></a>

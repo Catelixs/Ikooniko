@@ -15,6 +15,9 @@ enum Translations {
     }
 
     static let dutch: [String: String] = [
+        "Changed: %d. Apps that need your password were skipped.": "Veranderd: %d. Apps waar je wachtwoord voor nodig is, zijn overgeslagen.",
+        "Press ⌫ now": "Druk nu op ⌫",
+        "Press ⌘V, or ⌫ when it says so next to the app. macOS can ask for your password.": "Druk op ⌘V, of op ⌫ als dat bij de app staat. macOS kan om je wachtwoord vragen.",
         "%@ belongs to macOS. Apple does not let anyone change its icon.": "%@ hoort bij macOS. Van Apple mag niemand dat icoon veranderen.",
         "%@ could not be fetched": "%@ kon niet worden opgehaald",
         "%@ could not be fetched. Try again later.": "%@ kon niet worden opgehaald. Probeer het later nog eens.",
@@ -417,7 +420,6 @@ enum Translations {
         "Polka dots": "Stippen",
         "Popular": "Populair",
         "Poster": "Poster",
-        "Press ⌘V. macOS can ask for your password. For an original icon press ⌫ instead.": "Druk op ⌘V. macOS kan om je wachtwoord vragen. Wil je het originele icoon terug, druk dan op ⌫.",
         "Preview of %@": "Voorbeeld van %@",
         "Privacy": "Privacy",
         "Protected by macOS": "Beschermd door macOS",

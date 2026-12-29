@@ -6,12 +6,34 @@ struct HandWork: Identifiable {
     let target: Target
     /// Nil: the original has to come back.
     let design: Design?
+    /// What to paste. For an original that is the icon someone gave it before Ikooniko; nil when there was none.
     let icon: NSImage?
     var isDone = false
     var id: String { target.path }
+
+    init(target: Target, design: Design?, icon: NSImage? = nil, isDone: Bool = false) {
+        (self.target, self.design, self.isDone) = (target, design, isDone)
+        self.icon = icon ?? (design == nil ? IconFile.older(target.path) : nil)
+    }
 }
 
 extension IconFile {
+    /// The icon someone gave it before Ikooniko, as a picture. Drawn at once, because the file it comes from goes away again.
+    static func older(_ path: String) -> NSImage? {
+        guard let file = backup(path) else { return nil }
+        let files = FileManager.default, place = files.temporaryDirectory.appendingPathComponent("Ikooniko-\(UUID().uuidString)", isDirectory: true)
+        defer { try? files.removeItem(at: place) }
+        do {
+            try files.createDirectory(at: place, withIntermediateDirectories: true)
+            try files.copyItem(at: file, to: place.appendingPathComponent(name))
+        } catch { return nil }
+        var bytes = [UInt8](repeating: 0, count: 32)
+        bytes[8] = 0x04
+        guard setxattr(place.path, attribute, bytes, 32, 0, 0) == 0 else { return nil }
+        let icon = NSWorkspace.shared.icon(forFile: place.path)
+        return image([16, 32, 64, 128, 256, 512, 1024].compactMap { side in Bitmap.draw(side, side) { icon.draw(in: $0) } })
+    }
+
     /// When the icon of its own was made. Nil without one.
     static func date(_ path: String) -> Date? {
         guard isSet(path) else { return nil }
@@ -80,7 +102,7 @@ struct ByHandSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 step(1, L("Click Start next to an app. Its Info window opens."))
                 step(2, L("Click the small icon at the top left of that window, so it gets a border."))
-                step(3, L("Press ⌘V. macOS can ask for your password. For an original icon press ⌫ instead."))
+                step(3, L("Press ⌘V, or ⌫ when it says so next to the app. macOS can ask for your password."))
             }
             ScrollView {
                 LazyVStack(spacing: 4) { ForEach(list) { row($0) } }
@@ -99,12 +121,13 @@ struct ByHandSheet: View {
     }
 
     private func row(_ work: HandWork) -> some View {
-        HStack(spacing: 10) {
-            Image(nsImage: Pictures.icon(work.design ?? .standard(isFolder: work.target.isFolder), for: work.target, points: 64)).resizable().frame(width: 34, height: 34)
+        let isRemoval = work.design == nil && work.icon == nil
+        return HStack(spacing: 10) {
+            Image(nsImage: work.design == nil ? work.icon ?? Pictures.icon(.standard(isFolder: work.target.isFolder), for: work.target, points: 64) : Pictures.icon(work.design!, for: work.target, points: 64)).resizable().frame(width: 34, height: 34)
             Text(work.target.name).lineLimit(1)
             Spacer()
             if work.isDone { Label(L("Done"), systemImage: "checkmark.circle.fill").foregroundColor(.green) } else {
-                if current == work.id { ProgressView().controlSize(.small); Text(L("Paste it now")).foregroundColor(.secondary) }
+                if current == work.id { ProgressView().controlSize(.small); Text(isRemoval ? L("Press ⌫ now") : L("Paste it now")).foregroundColor(.secondary) }
                 // After one is done, Return starts the next.
                 if current == nil, work.id == library.byHand.first(where: { !$0.isDone })?.id { Button(L("Start")) { start(work) }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction) } else {
                     Button(current == work.id ? L("Open again") : L("Start")) { start(work) }

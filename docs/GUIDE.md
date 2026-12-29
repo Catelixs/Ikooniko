@@ -19,7 +19,7 @@ macOS protects some apps extra, such as those of Adobe and Microsoft. Only Finde
 
 - **Nothing happens?** Click the small icon once more, so you see the border, and press ⌘V again.
 - **Copied something else?** Click **Open again**. Then the icon is ready again.
-- **Want the original icon back?** Click the small icon and press ⌫.
+- **Want the original icon back?** Click the small icon and press ⌫. Did the app have an icon of your own before Ikooniko? Then Ikooniko says to press ⌘V, and that one comes back.
 - **The window does not close by itself?** macOS asks once whether Ikooniko may control Finder. Said no? Turn it on under System Settings → Privacy & Security → Automation. Without it everything works too, and you close the window yourself.
 
 <a id="permission"></a>
