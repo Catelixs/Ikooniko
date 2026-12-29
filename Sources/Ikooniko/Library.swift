@@ -105,7 +105,9 @@ final class Library: ObservableObject {
         journal = folder.appendingPathComponent("busy.json")
         notesFile = folder.appendingPathComponent("places.plist")
         // Without it, or with a damaged one, new notes are made of everything that is still in its place.
-        notes = (try? Data(contentsOf: notesFile)).flatMap { try? PropertyListDecoder().decode([String: Moved.Note].self, from: $0) } ?? [:]
+        // Five thousand places take a few megabytes; anything much larger is not ours.
+        let size = (try? notesFile.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+        notes = size > 50_000_000 ? [:] : (try? Data(contentsOf: notesFile)).flatMap { try? PropertyListDecoder().decode([String: Moved.Note].self, from: $0) } ?? [:]
         let (document, wasDamaged) = Kept.read(Document.self, file)
         if let document {
             (applied, folders, styles, packs) = (document.applied, document.folders, document.styles, document.packs)
