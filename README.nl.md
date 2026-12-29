@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://github.com/Catelixs/Ikooniko/releases/latest"><img src="docs/images/readme/hero-nl.webp" width="100%" alt="Ikooniko: twaalf mappen met elk een eigen kleur, teken of foto, en één gewone blauwe map ernaast"></a>
+<a href="https://github.com/Catelixs/Ikooniko/releases/latest"><img src="docs/images/readme/hero-nl.webp" width="100%" alt="Ikooniko: een venster met kleurige mappen, elk met een eigen kleur, teken of foto, vóór een venster met gewone blauwe mappen"></a>
 
 # Ikooniko
 

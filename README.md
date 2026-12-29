@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://github.com/Catelixs/Ikooniko/releases/latest"><img src="docs/images/readme/hero-en.webp" width="100%" alt="Ikooniko: twelve folders, each with its own colour, sign or photo, and one plain blue folder left aside"></a>
+<a href="https://github.com/Catelixs/Ikooniko/releases/latest"><img src="docs/images/readme/hero-en.webp" width="100%" alt="Ikooniko: a window of colourful folders, each with its own colour, sign or photo, in front of a window of plain blue folders"></a>
 
 # Ikooniko
 
