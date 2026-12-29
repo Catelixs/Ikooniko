@@ -1,29 +1,68 @@
 <div align="center">
 
-<img src="docs/images/icon.png" width="128" alt="Ikooniko icon">
+<a href="https://github.com/Catelixs/Ikooniko/releases/latest"><img src="docs/images/readme/hero-en.webp" width="100%" alt="Ikooniko: plain blue folders are peeled away, with colourful folders of your own underneath"></a>
 
 # Ikooniko
 
-**Make your icons your own.**<br>
-Other icons for your apps and folders, folder colours, icons you design yourself, and themes that restyle your whole Mac at once.
+**Make your icons your own.**
 
-[![Latest version](https://img.shields.io/github/v/release/Catelixs/Ikooniko?label=version&color=8b5cf6)](https://github.com/Catelixs/Ikooniko/releases/latest)
-![macOS 14+](https://img.shields.io/badge/macOS-14%2B-555?logo=apple&logoColor=white)
-![Apple Silicon and Intel](https://img.shields.io/badge/Apple%20Silicon%20%26%20Intel-✓-555)
-[![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-555)](LICENSE)
-![No tracking](https://img.shields.io/badge/tracking-none-22c55e)
+[![Download Ikooniko](https://img.shields.io/github/v/release/Catelixs/Ikooniko?style=for-the-badge&label=Download&color=ff5a78)](https://github.com/Catelixs/Ikooniko/releases/latest/download/Ikooniko.dmg)
+[![macOS 14 or newer](https://img.shields.io/badge/macOS-14%2B-43203a?style=for-the-badge&logo=apple&logoColor=white)](#install)
+[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-ff9a5a?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/catelixs)
+
+Free · open source · no account · no tracking · Apple silicon and Intel · in beta
 
 **English** · [Nederlands](README.nl.md)
 
-### [⬇︎ Download Ikooniko](https://github.com/Catelixs/Ikooniko/releases/latest/download/Ikooniko.dmg)
-
-Free · no account · in beta
-
-<img src="docs/images/icons.png" width="760" alt="Folder icons in Ikooniko">
-
 </div>
 
-> **Beta:** we are working hard towards a full release, so things can change and something may not work yet. Found a problem? [Let us know](https://github.com/Catelixs/Ikooniko/issues).
+Every Mac comes with the same blue folders and the same app icons. **Ikooniko gives them a look of your own.** Pick a ready-made style, or make an icon yourself. You see everything first, and you can go back to the original whenever you like.
+
+## What you can do with it
+
+<img src="docs/images/readme/folder-en.webp" width="100%" alt="One folder, your look: a colour, a sign, or a photo of a cat with a word on it">
+
+Drop a photo on a folder, or choose a colour and a symbol. **Fitting sign** even looks at the name: Music gets a note, School a graduation cap.
+
+<br>
+
+<img src="docs/images/readme/make-en.webp" width="100%" alt="Make your own icon in the Icon Creator, with shapes, symbols and colours">
+
+The Icon Creator starts from nothing: an image, a symbol, an emoji or text. Keep what you make in your Library, and use it on any app or folder.
+
+<br>
+
+<img src="docs/images/readme/theme-en.webp" width="100%" alt="Apps and folders in one style: the themes Midnight, Sunset, Candy and Ocean">
+
+24 styles work with the icons you already have. Or download a whole icon pack, such as WhiteSur or Papirus, and let **Find match** pick colours that go with your wallpaper.
+
+<details>
+<summary><b>Everything it can do</b></summary>
+
+- **Many at once**: choose more apps or folders with ⌘ and change them together, also apps outside Applications.
+- **Twelve folder colours**, any colour of your own, or a gradient.
+- **Your own images**: PNG, JPEG, HEIC, WebP, GIF, SVG, PDF and `.icns`, from Finder or straight from a website.
+- **Photos on folders**: over the whole folder, or small on it.
+- **Layers**: put more symbols, texts and images on one icon. They may stick out of the shape, like a hat.
+- **Your own theme**: make one of your icons and share it as one `.iko` file.
+- **Back after updates**: an app update brings its own icon back. Ikooniko puts yours back.
+- **Down to the details**: twelve shapes, gradients with three colours, six patterns, relief, effects such as pixels and poster, a sticker edge, glow, vividness and more, tucked away under *More options*.
+- **Icon Creator and Library**: make icons that are not for one app yet, and change them later. Sort them with favourites and categories, search them, use them on any app or folder, or export them as PNG or ICNS.
+- **Fitting sign**: Ikooniko looks at the names of your folders and puts the right symbol on them.
+- **Colours over your selection**: a rainbow or a gradient of your own through your whole Dock.
+- **Copy and paste a style** from one icon to another.
+- **Change by themselves** (off by default): icons that follow your wallpaper, or light and dark.
+- **24 ready-made styles** that work with the icons already on your Mac, and **Surprise me** when you can't choose. Save your own styles, or share one as a file.
+- **Find match**: every app gets the colour that suits it best, every click gives another idea, and one button matches everything. Another wallpaper? Ikooniko offers to match again.
+- **Backup**: your settings, library, themes and icons in one file, for a new Mac or to be safe.
+- **Starts in Finder too**: right-click an app or folder → Services → **Change Icon with Ikooniko**. Folders can bring the folders inside along.
+- **Whole icon packs**: for apps a pack does not know, Ikooniko makes a matching version.
+- **Ready-made icons**: one click to [macosicons.com](https://macosicons.com), with the name of the app already copied. Drag what you downloaded back to Ikooniko.
+- **Out of your way**: only in the Dock while its window is open. An icon in the menu bar is possible, but off by default.
+- **Your style for the window**: nine themes for the window itself, light or dark, and your own accent colour.
+- **Part of a family**: with [Nuviko](https://github.com/Catelixs/Nuviko) you give Ikooniko, Velieko, Curviko and Widiko the same style with one click.
+- **English and Dutch**: follows your Mac, or choose yourself.
+</details>
 
 ## Install
 
@@ -49,57 +88,15 @@ xattr -dr com.apple.quarantine /Applications/Ikooniko.app
 
 ## First steps
 
+<details>
+<summary><b>Your first icon in five steps</b></summary>
+
 1. The first time, Ikooniko opens with a short tour (less than a minute). You find it again under **Settings → Show me around**.
 2. **App icons** and **Folder icons**: click one, or hold ⌘ to choose more than one. Pick a style or a colour, or drop an image straight on an icon.
 3. Look at the preview and your own Dock at the bottom. **Nothing changes on your Mac until you click Apply.**
 4. **Themes**: restyle everything at once. **Try it first** shows it before anything changes.
 5. Want an icon back? Choose it and click **Original**. **Settings → Restore everything…** does it for all of them.
-
-## What it does
-
-| | |
-|---|---|
-| 🗂️ **Apps and folders** | Other icons for apps and folders, also many at once, and apps outside Applications. |
-| 🎨 **Folder colours** | Twelve ready-made colours, any colour you like, or a gradient. |
-| ✏️ **Icon Creator** | Design an icon from an image, a symbol, an emoji or text, with shapes, gradients, patterns, layers and badges. Keep it in your Library. |
-| 🖼️ **Your own images** | PNG, JPEG, HEIC, WebP, GIF, SVG, PDF and `.icns`, from Finder or straight from a website. |
-| ✨ **Themes and packs** | Every style for your whole Mac in one click. Download WhiteSur, Colloid, Numix Circle or Papirus, or share your own theme as one `.iko` file. |
-| 🌅 **Find match** | Icons in the colours of your wallpaper, also a moving one from [Velieko](https://github.com/Catelixs/Velieko). |
-| ↩️ **Always a way back** | Try first, undo and redo, **Original** per icon, and a backup in one file. |
-| 🔁 **Back after updates** | An app update brings its own icon back. Ikooniko puts yours back. |
-| 🇳🇱 **English and Dutch** | Choose under Settings. |
-
-<details>
-<summary><b>Everything it can do</b></summary>
-
-- **Down to the details**: twelve shapes, gradients with three colours, six patterns, relief, effects such as pixels and poster, a sticker edge, glow, vividness and more, tucked away under *More options*.
-- **Icon Creator and Library**: make icons that are not for one app yet, and change them later. Sort them with favourites and categories, search them, use them on any app or folder, or export them as PNG or ICNS.
-- **Photos on folders**: over the whole folder, or small on it.
-- **Layers**: put more symbols, texts and images on one icon. Click and drag them on the icon itself. They may stick out of the shape, like a hat.
-- **Fitting sign**: Ikooniko looks at the names of your folders and puts the right symbol on them.
-- **Colours over your selection**: a rainbow or a gradient of your own through your whole Dock.
-- **Copy and paste a style** from one icon to another.
-- **Change by themselves** (off by default): icons that follow your wallpaper, or light and dark.
-- **24 ready-made styles** that work with the icons already on your Mac, and **Surprise me** when you can't choose. Save your own styles, or share one as a file.
-- **Find match**: every app gets the colour that suits it best, every click gives another idea, and one button matches everything. Another wallpaper? Ikooniko offers to match again.
-- **Find anything**: ⌘F searches your icons, your library, themes and all settings, also with other words.
-- **Follows your folders**: rename or move a folder, and Ikooniko still knows its icon and the way back.
-- **Update your own theme** with the icons of now, and undo when you removed one by accident.
-- **Backup**: your settings, library, themes and icons in one file, for a new Mac or to be safe.
-- **Starts in Finder too**: right-click an app or folder → Services → **Change Icon with Ikooniko**. Folders can bring the folders inside along.
-- **Whole icon packs**: for apps a pack does not know, Ikooniko makes a matching version.
-- **Ready-made icons**: one click to [macosicons.com](https://macosicons.com), with the name of the app already copied. Drag what you downloaded back to Ikooniko.
-- **Out of your way**: only in the Dock while its window is open. An icon in the menu bar is possible, but off by default.
-- **Your style for the window**: nine themes for the window itself, light or dark, and your own accent colour.
-- **Part of a family**: with [Nuviko](https://github.com/Catelixs/Nuviko) you give Ikooniko, Velieko, Curviko and Widiko the same style with one click.
-- **Developer Mode** (off by default): technical details of apps, a history with errors, a theme tester and a diagnostic report.
 </details>
-
-<div align="center">
-<img src="docs/images/creator.png" width="760" alt="The Icon Creator">
-<br><br>
-<img src="docs/images/packs.png" width="760" alt="Themes and icon packs in Ikooniko">
-</div>
 
 <details>
 <summary><b>Good to know</b></summary>
@@ -128,6 +125,18 @@ xattr -dr com.apple.quarantine /Applications/Ikooniko.app
 First choose **Settings → Restore everything…**, because your icons stay when the app is gone. Then turn off **Open at login** if you turned it on, choose **Quit Ikooniko**, and drag the app to the Trash. Delete `~/Library/Application Support/Ikooniko` to remove your images and settings too.
 </details>
 
+## Privacy
+
+**No account, no ads, no tracking, nothing is counted.** By itself, Ikooniko only asks GitHub once a day what the newest version is; you can turn that off under **Settings → Check once a day**. An icon pack is only fetched when you click Download, in one piece, so nobody can see which apps you have. Your images and settings stay on your Mac, in `~/Library/Application Support/Ikooniko`.
+
+## Say hello
+
+| | |
+|---|---|
+| 🐛 **Something wrong?** | [Report a problem](https://github.com/Catelixs/Ikooniko/issues/new/choose) |
+| 💡 **An idea?** | [Tell us](https://github.com/Catelixs/Ikooniko/issues/new/choose) |
+| ☕ **Like it?** | Everything is free and stays free. You can [buy us a coffee](https://ko-fi.com/catelixs), or give Ikooniko a star. |
+
 ## The family
 
 Ikooniko is part of a family of small, free apps for your Mac. They share one style and work together.
@@ -139,18 +148,6 @@ Ikooniko is part of a family of small, free apps for your Mac. They share one st
 | <img src="docs/images/family/Curviko.png" width="48"> | **[Curviko](https://github.com/Catelixs/Curviko)** | Your own cursors, trails, click effects and a little buddy that follows your mouse. | ✅ Available |
 | <img src="docs/images/family/Widiko.png" width="48"> | **[Widiko](https://github.com/Catelixs/Widiko)** | Desktop widgets you design yourself: clocks, weather, calendar, photos and more. | ✅ Available |
 | <img src="docs/images/family/Dockiko.png" width="48"> | **Dockiko** | Themes and more ways to give the Dock of your Mac a look of its own. | 🔜 Soon |
-
-## Privacy
-
-**No account, no ads, no tracking, nothing is counted.** By itself, Ikooniko only asks GitHub once a day what the newest version is; you can turn that off under **Settings → Check once a day**. An icon pack is only fetched when you click Download, in one piece, so nobody can see which apps you have. Your images and settings stay on your Mac, in `~/Library/Application Support/Ikooniko`.
-
-## Support
-
-Ikooniko and every app of the family are free and stay free. Like them? You can treat us:
-
-[![Buy us a coffee on Ko-fi](https://img.shields.io/badge/☕%20Buy%20us%20a%20coffee-Ko--fi-ff5e5b)](https://ko-fi.com/catelixs)
-
-Found a problem or have an idea? [Open an issue](https://github.com/Catelixs/Ikooniko/issues).
 
 <details>
 <summary><b>For developers</b></summary>
