@@ -105,6 +105,49 @@ extension IkoonikoTests {
         for path in library.folders where path.contains("ikooniko-stress-moving") { library.removeFolder(path) }
     }
 
+    /// A thousand folders in one theme, and a thousand with the same name: the window asks this at every letter someone types.
+    @Test @MainActor func aThousandInOneTheme() throws {
+        let home = try home("theme"), library = Library.shared, studio = Studio.shared
+        defer { try? FileManager.default.removeItem(at: home) }
+        func time(_ name: String, _ most: Double, _ body: () -> Void) {
+            let start = Date(); body()
+            let took = Date().timeIntervalSince(start)
+            print("STRESS \(name):", Int(took * 1000), "ms")
+            #expect(took < most, "\(name)")
+        }
+        studio.drop(try folders(1000, in: home))
+        studio.change { $0.base = .folder; $0.colour = "#123456"; $0.fill = .solid }
+        let pack = studio.pack(named: "Big", author: "", about: "")
+        #expect(pack.icons.count >= 1000)
+        time("theme updated", 1) { _ = studio.updated(pack) }
+        studio.forgetDrafts()
+        for path in library.folders where path.contains("ikooniko-stress-theme") { library.removeFolder(path) }
+        let same = try (0..<1000).map { number in
+            let url = home.appendingPathComponent("Same/\(number)/Photos", isDirectory: true)
+            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+            return url
+        }
+        library.addFolders(same)
+        studio.drop([same[0]])
+        let shown = studio.folders.filter { $0.name == "Photos" }
+        #expect(shown.count == 1000)
+        time("sixty names in the window", 0.1) { for target in shown.prefix(60) { _ = studio.placeLabel(target) } }
+        // Removed and brought back, faster than anyone can click.
+        for number in 0..<60 { library.addStyle("Style \(number)", Design()) }
+        studio.tab = .library
+        let before = library.styles.map(\.id)
+        time("fifty removed and back", 5) {
+            for style in library.styles.prefix(50) { library.removeStyle(style.id) }
+            for _ in 0..<80 { studio.bringBack() }
+        }
+        #expect(library.styles.map(\.id) == before && library.removed.filter { $0.tab == .library }.isEmpty)
+        for style in library.styles where style.name.hasPrefix("Style ") { library.removeStyle(style.id) }
+        time("a long search", 0.1) { _ = Setting.find(String(repeating: "icon ", count: 20_000)) }
+        for path in library.folders where path.contains("ikooniko-stress-theme") { library.removeFolder(path) }
+        library.showsRemoved = false
+        studio.tab = .apps
+    }
+
     @Test @MainActor func manyImages() async throws {
         let home = try home("images"), studio = Studio.shared, library = Library.shared
         defer { try? FileManager.default.removeItem(at: home) }

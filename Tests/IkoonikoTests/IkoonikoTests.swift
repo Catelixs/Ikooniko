@@ -732,9 +732,9 @@ struct IkoonikoTests {
         #expect(library.packs.first { $0.id == "test.own" } == old)
         // Two folders with one name also say where they are.
         let twin = try folder("Else/Theme folder")
-        #expect(!studio.isDouble(target))
+        #expect(studio.placeLabel(target) == nil)
         studio.add(folder: twin.url)
-        #expect(studio.isDouble(target) && studio.isDouble(twin) && !studio.isDouble(new) && twin.place != target.place)
+        #expect(studio.placeLabel(target) != nil && studio.placeLabel(twin) != nil && studio.placeLabel(new) == nil && twin.place != target.place)
         #expect(studio.placeLabel(twin) == "Else" && studio.placeLabel(new) == nil)
         studio.forgetDrafts()
         library.removePack("test.own")

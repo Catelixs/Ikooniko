@@ -91,24 +91,24 @@ final class Studio: ObservableObject {
     @Published var query = ""
     @Published var page = Page.styles
     @Published private(set) var apps: [Target] = [] { didSet { places = nil } }
-    @Published private(set) var folders: [Target] = [] { didSet { (places, doubles) = (nil, nil) } }
+    @Published private(set) var folders: [Target] = [] { didSet { (places, labels) = (nil, nil) } }
     /// Finds a target quickly, also between a thousand folders.
     private var places: [String: Target]?
-    /// Names that more than one folder has; those also show where they are.
-    private var doubles: Set<String>?
-    func isDouble(_ target: Target) -> Bool {
-        guard target.isFolder else { return false }
-        let known = doubles ?? Set(Dictionary(grouping: folders) { $0.name.lowercased() }.filter { $0.value.count > 1 }.keys)
-        doubles = known
-        return known.contains(target.name.lowercased())
-    }
+    /// For folders with a name that another one has too. Made once: with a thousand folders, asking for each one takes too long.
+    private var labels: [String: String]?
 
     /// What tells it from the other one: the folder around it, or the whole place when that has the same name too.
     func placeLabel(_ target: Target) -> String? {
-        guard isDouble(target) else { return nil }
-        func around(_ target: Target) -> String { target.url.deletingLastPathComponent().lastPathComponent }
-        let mine = around(target), isShared = folders.contains { $0 != target && $0.name.lowercased() == target.name.lowercased() && around($0) == mine }
-        return isShared ? target.place : mine
+        guard target.isFolder else { return nil }
+        if labels == nil {
+            var new: [String: String] = [:]
+            for same in Dictionary(grouping: folders, by: { $0.name.lowercased() }).values where same.count > 1 {
+                let around = Dictionary(grouping: same) { $0.url.deletingLastPathComponent().lastPathComponent }
+                for (name, list) in around { for folder in list { new[folder.path] = list.count > 1 ? folder.place : name } }
+            }
+            labels = new
+        }
+        return labels?[target.path]
     }
     @Published private(set) var dock: [String] = []
     @Published private var chosenApps: [String] = []

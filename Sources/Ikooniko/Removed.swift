@@ -68,9 +68,11 @@ struct EditPack: View {
     @Local private var author = ""
     @Local private var about = ""
     @Local private var takesIcons = false
+    /// Made once, not again at every letter: nothing else changes while this is open.
+    @Local private var updated: Pack?
 
     var body: some View {
-        let clean = name.trimmingCharacters(in: .whitespaces), now = studio.updated(pack)
+        let clean = name.trimmingCharacters(in: .whitespaces), now = updated ?? pack
         VStack(alignment: .leading, spacing: 14) {
             Text(L("Change this theme")).font(.system(size: 18, weight: .bold))
             TextField(L("Name of the theme"), text: $name)
@@ -97,6 +99,6 @@ struct EditPack: View {
             }
         }
         .textFieldStyle(.roundedBorder).controlSize(.large).padding(22).frame(width: 440)
-        .onAppear { (name, author, about) = (pack.name, pack.author, pack.about) }
+        .onAppear { (name, author, about, updated) = (pack.name, pack.author, pack.about, studio.updated(pack)) }
     }
 }

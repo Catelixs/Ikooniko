@@ -5,7 +5,7 @@ struct Wanted {
     private let words: [String]
     var isEmpty: Bool { words.isEmpty }
 
-    init(_ query: String) { words = Self.plain(query).split(whereSeparator: \.isWhitespace).map(String.init) }
+    init(_ query: String) { words = Array(Set(Self.plain(String(query.prefix(200))).split(whereSeparator: \.isWhitespace).map(String.init))) }
 
     static func plain(_ text: String) -> String { text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) }
 
