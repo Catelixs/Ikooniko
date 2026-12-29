@@ -39,12 +39,15 @@ De Icoonmaker begint met niets: een afbeelding, een symbool, een emoji of tekst.
 <details>
 <summary><b>Alles wat het kan</b></summary>
 
+- **Alles vinden**: ⌘F zoekt in je iconen, je bibliotheek, thema's en alle instellingen, ook met andere woorden.
+- **Volgt je mappen**: hernoem of verplaats een map, en Ikooniko kent het icoon en de weg terug nog steeds.
 - **Veel tegelijk**: kies met ⌘ meer apps of mappen en verander ze samen, ook apps buiten de map Apps.
 - **Twaalf kleuren voor mappen**, elke eigen kleur, of een verloop.
 - **Je eigen afbeeldingen**: PNG, JPEG, HEIC, WebP, GIF, SVG, PDF en `.icns`, uit de Finder of zo van een website.
 - **Foto's op mappen**: over de hele map, of klein erop.
 - **Lagen**: zet meer symbolen, teksten en afbeeldingen op één icoon. Ze mogen buiten de vorm uitsteken, zoals een hoed.
-- **Je eigen thema**: maak er een van jouw iconen en deel het als één `.iko`-bestand.
+- **Je eigen thema**: maak er een van jouw iconen, werk het later bij en deel het als één `.iko`-bestand.
+- **Ongedaan maken**: per ongeluk iets uit je bibliotheek of een thema verwijderd? ⌘Z haalt het terug, tot je Ikooniko stopt.
 - **Terug na updates**: een update van een app zet het eigen icoon terug. Ikooniko zet dat van jou er weer op.
 - **Tot in detail**: twaalf vormen, verlopen met drie kleuren, zes patronen, reliëf, effecten zoals pixels en poster, een stickerrand, gloed, kleurkracht en meer, netjes weggestopt onder *Meer opties*.
 - **Icoonmaker en Bibliotheek**: maak iconen die nog niet voor één app zijn, en wijzig ze later. Orden ze met favorieten en categorieën, zoek erin, gebruik ze voor elke app of map, of exporteer ze als PNG of ICNS.

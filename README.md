@@ -39,12 +39,15 @@ The Icon Creator starts from nothing: an image, a symbol, an emoji or text. Keep
 <details>
 <summary><b>Everything it can do</b></summary>
 
+- **Find anything**: ⌘F searches your icons, your library, themes and all settings, also with other words.
+- **Follows your folders**: rename or move a folder, and Ikooniko still knows its icon and the way back.
 - **Many at once**: choose more apps or folders with ⌘ and change them together, also apps outside Applications.
 - **Twelve folder colours**, any colour of your own, or a gradient.
 - **Your own images**: PNG, JPEG, HEIC, WebP, GIF, SVG, PDF and `.icns`, from Finder or straight from a website.
 - **Photos on folders**: over the whole folder, or small on it.
 - **Layers**: put more symbols, texts and images on one icon. They may stick out of the shape, like a hat.
-- **Your own theme**: make one of your icons and share it as one `.iko` file.
+- **Your own theme**: make one of your icons, update it later, and share it as one `.iko` file.
+- **Undo**: removed something from your library or a theme by accident? ⌘Z brings it back until you quit Ikooniko.
 - **Back after updates**: an app update brings its own icon back. Ikooniko puts yours back.
 - **Down to the details**: twelve shapes, gradients with three colours, six patterns, relief, effects such as pixels and poster, a sticker edge, glow, vividness and more, tucked away under *More options*.
 - **Icon Creator and Library**: make icons that are not for one app yet, and change them later. Sort them with favourites and categories, search them, use them on any app or folder, or export them as PNG or ICNS.
