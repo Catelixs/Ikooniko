@@ -719,6 +719,42 @@ struct IkoonikoTests {
         studio.tab = .apps
     }
 
+    /// Dockiko asks for an app: only a real bundle ID, in a normal place, and it only chooses.
+    @Test @MainActor func opensTheAppDockikoAsksFor() async throws {
+        for id in ["com.apple.Safari", "io.github.catelixs.ikooniko", "com.some_one.App-2"] { #expect(OpenLink.isID(id)) }
+        for id in ["", "Safari", "/Applications/App.app", "com.x/../y", "com.x y", "com.x\n", "com.é.app", "https://a.b", "a." + String(repeating: "b", count: 200)] { #expect(!OpenLink.isID(id)) }
+
+        let app = work.appendingPathComponent("Asked.app"), library = Library.shared
+        try FileManager.default.createDirectory(at: app.appendingPathComponent("Contents"), withIntermediateDirectories: true)
+        // A temporary folder, something that is gone, and an app inside another one.
+        #expect(OpenLink.app("a.b.c") { _ in app } == nil)
+        #expect(OpenLink.app("a.b.c") { _ in URL(fileURLWithPath: "/Applications/Not here.app") } == nil && OpenLink.app("a.b.c") { _ in nil } == nil)
+        #expect(OpenLink.app("a b") { _ in URL(fileURLWithPath: "/System/Applications/Calculator.app") } == nil)
+        #expect(OpenLink.app("com.apple.calculator") { _ in URL(fileURLWithPath: "/System/Applications/Calculator.app") }?.lastPathComponent == "Calculator.app")
+
+        // Many at once: the first counts, wrong ones do nothing.
+        let name = Notification.Name("io.github.catelixs.ikooniko.test-\(UUID().uuidString)")
+        var heard: [String] = []
+        let link = OpenLink(name) { heard.append($0) }
+        func post(_ id: String) { DistributedNotificationCenter.default().postNotificationName(name, object: id, userInfo: nil, deliverImmediately: true) }
+        post("/etc/passwd"); post("not an id")
+        for index in 0..<50 { post("com.test.app\(index)") }
+        for _ in 0..<100 where heard.isEmpty { try await Task.sleep(for: .milliseconds(50)) }
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(heard == ["com.test.app0"])
+        withExtendedLifetime(link) {}
+
+        // Before the list of apps is there it waits, and the app is not remembered as one from elsewhere.
+        let fresh = Studio(), calculator = URL(fileURLWithPath: "/System/Applications/Calculator.app"), (added, drafts, applied) = (library.apps, fresh.drafts, library.applied)
+        fresh.tab = .themes
+        fresh.show(app: calculator)
+        #expect(fresh.whenListed != nil && fresh.tab == .themes)
+        fresh.refresh()
+        for _ in 0..<200 where fresh.whenListed != nil { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(fresh.tab == .apps && fresh.selection == [calculator.path] && fresh.selected.first?.isProtected == true)
+        #expect(library.apps == added && fresh.drafts == drafts && library.applied == applied)
+    }
+
     /// The same theme with the icons of now: no second card, and icons for other Macs stay.
     @Test @MainActor func ownThemeIsUpdated() throws {
         let library = Library.shared, studio = Studio.shared, target = try folder("Theme folder"), new = try folder("New folder")

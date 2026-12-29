@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private var statusItem: NSStatusItem?
     private var window: NSWindow?
     private var keys: Any?
+    private var openLink: OpenLink?
     /// This is the only copy that runs.
     private var isReady = false
     private var subscriptions = Set<AnyCancellable>()
@@ -43,8 +44,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
         NSApp.servicesProvider = self
         Updates.shared.start()
+        // Before the others hear that it can do this.
+        if !AppInfo.isTest { openLink = OpenLink { [weak self] in self?.show(app: $0) } }
         // Nuviko can see Ikooniko and give it the same style as the other apps.
-        NuvikoLink.start(isOn: !AppInfo.isTest, features: ["icons"], theme: { AppSettings.shared.values.uiTheme.rawValue }) { name in
+        NuvikoLink.start(isOn: !AppInfo.isTest, features: ["icons", OpenLink.feature], theme: { AppSettings.shared.values.uiTheme.rawValue }) { name in
             guard let theme = UITheme(rawValue: name) else { return false }
             AppSettings.shared.change { $0.uiTheme = theme; $0.uiLook.followTheme() }
             return true
@@ -100,6 +103,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         openWindow()
         return false
+    }
+
+    /// Dockiko asks for another icon for this app.
+    private func show(app id: String) {
+        guard let url = OpenLink.app(id) else { return }
+        openWindow()
+        // A question that is open is about what is chosen now, so that stays.
+        guard window?.attachedSheet == nil, NSApp.modalWindow == nil else { return }
+        Studio.shared.show(app: url)
     }
 
     // MARK: Window

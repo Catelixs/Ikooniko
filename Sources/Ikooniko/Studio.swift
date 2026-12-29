@@ -142,7 +142,8 @@ final class Studio: ObservableObject {
     private var lastGroup: String?, lastChange = Date.distantPast
     let library = Library.shared
 
-    private init() {
+    /// The app only uses `shared`; a test can make one of its own.
+    init() {
         let moved = library.follow()
         guard let kept = Kept.read([String: Lenient<Design>].self, Self.draftsFile).value.map({ Dictionary($0.map { (moved[$0.key] ?? $0.key, $0.value) }) { first, _ in first } }) else { return }
         // What is on the Mac already, is not a change any more.
@@ -181,6 +182,9 @@ final class Studio: ObservableObject {
         (chosenApps, chosenFolders) = (chosenApps.map { moved[$0] ?? $0 }, chosenFolders.map { moved[$0] ?? $0 })
     }
 
+    /// Waits for the first list of apps.
+    var whenListed: (() -> Void)?
+
     func refresh() {
         // At the start this is asked twice right after each other.
         guard !isRefreshing else { refreshesAgain = true; return }
@@ -212,6 +216,7 @@ final class Studio: ObservableObject {
                 // One from the Dock is one that everybody knows; the first of the list is often a helper of another app.
                 if self.chosenApps.isEmpty, let first = self.dock.lazy.compactMap({ path in apps.first { $0.path == path && !$0.isProtected } }).first ?? apps.first(where: { !$0.isProtected }) { self.chosenApps = [first.path] }
                 if self.chosenFolders.isEmpty, let first = self.folders.first(where: { !$0.isProtected }) ?? self.folders.first { self.chosenFolders = [first.path] }
+                if let next = self.whenListed { self.whenListed = nil; next() }
                 if self.refreshesAgain { self.refreshesAgain = false; self.refresh() }
             }
         }
