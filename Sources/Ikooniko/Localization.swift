@@ -15,6 +15,15 @@ enum Translations {
     }
 
     static let dutch: [String: String] = [
+        "Search themes": "Zoek een thema",
+        "Search all settings": "Zoek in alle instellingen",
+        "Change or update…": "Aanpassen of bijwerken…",
+        "Everything you changed goes into the theme, also what is not on your Mac yet. Other icons in the theme stay.": "Alles wat je hebt veranderd komt in het thema, ook wat nog niet op je Mac staat. Andere iconen in het thema blijven.",
+        "Your icons of now are already in it.": "Je iconen van nu zitten er al in.",
+        "Update with my icons of now": "Werk bij met mijn iconen van nu",
+        "Change this theme": "Dit thema aanpassen",
+        "“%@” was changed": "“%@” is aangepast",
+        "“%@” was removed": "“%@” is verwijderd",
         "Found again in its new place: %@": "Teruggevonden op de nieuwe plek: %@",
         "Changed: %d. Apps that need your password were skipped.": "Veranderd: %d. Apps waar je wachtwoord voor nodig is, zijn overgeslagen.",
         "Press ⌫ now": "Druk nu op ⌫",

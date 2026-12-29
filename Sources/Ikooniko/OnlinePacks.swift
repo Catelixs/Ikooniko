@@ -83,6 +83,9 @@ final class OnlinePacks: ObservableObject {
     static func isKnown(_ id: String) -> Bool { all.contains { $0.id == id } }
     static func remove(_ id: String) { if isKnown(id) { try? FileManager.default.removeItem(at: folder(id)) } }
 
+    /// At the start: the files of packs that were removed. Until then undo could bring them back.
+    static func clean(keeping used: Set<String>) { for source in all where !used.contains(source.id) { remove(source.id) } }
+
     // MARK: On this Mac
 
     struct Index: Codable { var apps: [String: String] = [:], folders: [String: String] = [:] }
@@ -281,14 +284,19 @@ struct Fitting: Equatable {
     static func of(_ pack: Pack) -> Fitting {
         var fitting = Fitting(), shapes: [Design.Shape: Int] = [:], white = 0, tiles = 0
         for design in pack.icons.filter({ $0.folder == nil }).prefix(60).map(\.design) where design.base == .tile {
-            if design.shape != .free {
+            let isFree = design.shape == .free
+            if !isFree {
                 shapes[design.shape, default: 0] += 1
                 fitting.corner = design.corner
-                if design.fill != .none { tiles += 1; if NSColor(hex: design.colour).isWhitish { white += 1 } }
-                continue
+                if design.fill != .none {
+                    tiles += 1
+                    if NSColor(hex: design.colour).isWhitish { white += 1 }
+                    continue
+                }
             }
+            // Without a background of its own the picture is the background, also when Ikooniko gives it its shape.
             guard design.content == .image, let url = Images.url(design.image), let image = Images.small(url, 100), let sample = Sample(image), sample.isTile else { continue }
-            shapes[sample.isRound ? .circle : .squircle, default: 0] += 1
+            if isFree { shapes[sample.isRound ? .circle : .squircle, default: 0] += 1 }
             tiles += 1
             if sample.edge.isWhitish { white += 1 }
         }

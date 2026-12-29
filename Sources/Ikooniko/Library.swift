@@ -66,6 +66,10 @@ final class Library: ObservableObject {
     @Published private(set) var images: [String] = []
     @Published private(set) var styles: [SavedStyle] = []
     @Published private(set) var packs: [Pack] = []
+    /// To bring back with undo, until Ikooniko stops.
+    @Published private(set) var removed: [Removed] = []
+    /// The line at the bottom about it.
+    @Published var showsRemoved = false
     @Published var message: String?
     /// macOS stopped a change; the message gets a button to the right place in System Settings.
     @Published var needsPermission = false
@@ -226,7 +230,10 @@ final class Library: ObservableObject {
         body(&new)
         if new != styles[index] { styles[index] = new; save() }
     }
-    func removeStyle(_ id: UUID) { styles.removeAll { $0.id == id }; save() }
+    func removeStyle(_ id: UUID) {
+        guard let index = styles.firstIndex(where: { $0.id == id }) else { return }
+        remember(Removed(item: .style(styles.remove(at: index)), index: index))
+    }
     var categories: [String] { Set(styles.map(\.category)).subtracting([""]).sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
     /// The favourites first.
     var favouritesFirst: [SavedStyle] { styles.filter(\.isFavourite) + styles.filter { !$0.isFavourite } }
@@ -248,7 +255,36 @@ final class Library: ObservableObject {
     }
     func addPack(_ pack: Pack) { packs.removeAll { $0.id == pack.id }; packs.insert(pack, at: 0); save() }
     func replacePack(_ pack: Pack) { if let place = packs.firstIndex(where: { $0.id == pack.id }) { packs[place] = pack; save() } }
-    func removePack(_ id: String) { packs.removeAll { $0.id == id }; OnlinePacks.remove(id); save() }
+    /// The files of a downloaded pack stay until the next start, so it can come back whole.
+    func removePack(_ id: String) {
+        guard let index = packs.firstIndex(where: { $0.id == id }) else { return }
+        remember(Removed(item: .pack(packs.remove(at: index)), index: index))
+    }
+    func changePack(_ pack: Pack) {
+        guard let index = packs.firstIndex(where: { $0.id == pack.id }), packs[index] != pack else { return }
+        let old = packs[index]
+        packs[index] = pack
+        remember(Removed(item: .changed(old), index: index))
+    }
+
+    private func remember(_ gone: Removed) {
+        removed = (removed + [gone]).suffix(50)
+        showsRemoved = true
+        save()
+    }
+
+    func bringBack(_ gone: Removed) {
+        guard let place = removed.lastIndex(of: gone) else { return }
+        removed.remove(at: place)
+        switch gone.item {
+        case .style(let style): if !styles.contains(where: { $0.id == style.id }) { styles.insert(style, at: min(gone.index, styles.count)) }
+        // Downloaded again meanwhile: then it is there already.
+        case .pack(let pack): if !packs.contains(where: { $0.id == pack.id }) { packs.insert(pack, at: min(gone.index, packs.count)) }
+        case .changed(let pack): replacePack(pack)
+        }
+        showsRemoved = false
+        save()
+    }
 
     // MARK: Changing icons
 

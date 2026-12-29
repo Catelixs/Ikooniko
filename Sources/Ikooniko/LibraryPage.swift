@@ -4,13 +4,14 @@ import UniformTypeIdentifiers
 /// A search field in the style of the theme. ⌘F goes to it.
 struct SearchField: View {
     @Binding var text: String
+    var prompt = L("Search")
     @Environment(\.style) private var style
     @FocusState private var isSearching: Bool
 
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: "magnifyingglass").foregroundColor(.secondary)
-            TextField(L("Search"), text: Binding(get: { text }, set: { if text != $0 { text = $0 } })).textFieldStyle(.plain).focused($isSearching).onExitCommand { text = "" }
+            TextField(prompt, text: Binding(get: { text }, set: { if text != $0 { text = $0 } })).textFieldStyle(.plain).focused($isSearching).onExitCommand { text = "" }
             if !text.isEmpty {
                 Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundColor(.secondary) }.buttonStyle(.plain).help(L("Clear search")).accessibilityLabel(L("Clear search"))
             }
@@ -27,6 +28,13 @@ extension Studio {
     func example(for design: Design) -> Target {
         guard design.content == .original else { return .creator }
         return dock.lazy.compactMap(target).first { !$0.isProtected } ?? apps.first { !$0.isProtected } ?? .creator
+    }
+
+    /// The one next to it is chosen then, as in Finder.
+    func remove(style: SavedStyle) {
+        let index = library.styles.firstIndex { $0.id == style.id } ?? 0
+        library.removeStyle(style.id)
+        if libraryChoice == style.id { libraryChoice = library.styles.isEmpty ? nil : library.styles[min(index, library.styles.count - 1)].id }
     }
 
     func askIcons() {
@@ -123,7 +131,7 @@ struct LibraryPage: View {
         .contextMenu {
             Button(L("Use on…")) { studio.placing = item.design }
             Button(L("Edit in the Icon Creator")) { studio.edit(item) }
-            Button(L("Remove")) { library.removeStyle(item.id) }
+            Button(L("Remove")) { studio.remove(style: item) }
         }
     }
 }
@@ -155,7 +163,7 @@ private struct LibraryDetail: View {
                 ExportMenu { studio.export(item.design, for: studio.example(for: item.design), named: item.name, as: $0) }
                 HStack {
                     Button { studio.share(item) } label: { Label(L("Share…"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
-                    Button { library.removeStyle(item.id); studio.libraryChoice = library.styles.first?.id } label: { Label(L("Remove"), systemImage: "trash").frame(maxWidth: .infinity) }
+                    Button { studio.remove(style: item) } label: { Label(L("Remove"), systemImage: "trash").frame(maxWidth: .infinity) }
                 }
             }
             .controlSize(.large).padding(.bottom, 8)
@@ -219,7 +227,7 @@ struct PlaceSheet: View {
                             .padding(6).frame(maxWidth: .infinity)
                             .background(style.shape(0.6).fill(isOn ? style.accentColor.opacity(0.25) : .clear)).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain).accessibilityLabel(target.name).accessibilityAddTraits(isOn ? .isSelected : [])
+                        .buttonStyle(.plain).help(target.isFolder ? target.name + "\n" + target.place : target.name).accessibilityLabel(target.name).accessibilityAddTraits(isOn ? .isSelected : [])
                     }
                 }
             }

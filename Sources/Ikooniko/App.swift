@@ -54,6 +54,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         Watcher.shared.start()
         Follow.shared.start()
         let used = library.usedImages.union(Studio.shared.drafts.values.flatMap(\.images))
+        let packs = Set(library.packs.map(\.id))
+        if !Library.hasDamagedCopy, OnlinePacks.shared.busy == nil { OnlinePacks.clean(keeping: packs) }
         if !Library.hasDamagedCopy { DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 5) { Images.prune(keeping: used) } }
         DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 8) { Leftovers.clean() }
         if Kept.isRepaired, library.message == nil { library.message = L("A file was damaged. Ikooniko uses the copy of the start before this one; look whether everything is there.") }
@@ -248,8 +250,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     @objc private func toggleLogin() { LoginItem.set(!LoginItem.isOn); if library.message != nil { openWindow() } }
         /// While typing, ⌘Z is about the text.
     private var typing: UndoManager? { (NSApp.keyWindow?.firstResponder as? NSTextView)?.undoManager }
-    @objc private func undoChange() { if let typing, typing.canUndo { typing.undo() } else { Studio.shared.undo() } }
-    @objc private func redoChange() { if let typing, typing.canRedo { typing.redo() } else { Studio.shared.redo() } }
+    @objc private func undoChange() { if let typing, typing.canUndo { typing.undo() } else if Studio.shared.tab.hasDesign { Studio.shared.undo() } else { Studio.shared.bringBack() } }
+    @objc private func redoChange() { if let typing, typing.canRedo { typing.redo() } else if Studio.shared.tab.hasDesign { Studio.shared.redo() } }
     @objc private func addTargets() { openWindow(); Studio.shared.askTargets() }
     @MainActor @objc private func openNuviko() { NuvikoFamily.openNuviko() }
     @objc private func openGuide() { GuideWindow.shared.open() }

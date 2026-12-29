@@ -40,7 +40,7 @@ struct SettingsGroup<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Heading(title)
+            Heading(title).modifier(Spot(title: title))
             Panel { content }
         }
     }
@@ -76,7 +76,7 @@ struct Row<Control: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: 6) { SettingTitle(title: title, reset: reset); Spacer(minLength: 8); control.labelsHidden() }.frame(minHeight: 22)
+        HStack(spacing: 6) { SettingTitle(title: title, reset: reset); Spacer(minLength: 8); control.labelsHidden() }.frame(minHeight: 22).modifier(Spot(title: title))
     }
 }
 

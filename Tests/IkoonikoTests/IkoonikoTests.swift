@@ -606,6 +606,108 @@ struct IkoonikoTests {
         library.removeApp(aside.path)
     }
 
+    /// Removed by accident: undo brings it back in the same place, the last one first.
+    @Test @MainActor func removedComesBack() throws {
+        let library = Library.shared, studio = Studio.shared
+        let ids = ["C", "B", "A"].map { library.addStyle($0, red) }, before = library.styles, packs = library.packs
+        library.addPack(Pack(id: "test.undo", name: "Undo", apps: red))
+        studio.tab = .library
+        studio.libraryChoice = ids[1]
+        for id in [ids[1], ids[0]] { studio.remove(style: try #require(library.styles.first { $0.id == id })) }
+        #expect(library.styles.count == before.count - 2 && library.showsRemoved && studio.libraryChoice != ids[1])
+        library.removePack("test.undo")
+        // On this page undo is about the library.
+        studio.bringBack()
+        #expect(studio.libraryChoice == ids[0] && !library.packs.contains { $0.id == "test.undo" })
+        studio.bringBack()
+        #expect(library.styles == before && Library(in: AppInfo.support).styles.map(\.id) == before.map(\.id))
+        studio.bringBack()
+        #expect(library.styles == before)
+        studio.tab = .themes
+        studio.bringBack()
+        #expect(library.packs.first?.id == "test.undo" && studio.packID == "test.undo")
+        library.removePack("test.undo")
+        for id in ids { library.removeStyle(id) }
+        #expect(library.packs == packs)
+        library.showsRemoved = false
+        studio.tab = .apps
+    }
+
+    /// The same theme with the icons of now: no second card, and icons for other Macs stay.
+    @Test @MainActor func ownThemeIsUpdated() throws {
+        let library = Library.shared, studio = Studio.shared, target = try folder("Theme folder"), new = try folder("New folder")
+        for one in [target, new] { studio.add(folder: one.url) }
+        let old = Pack(id: "test.own", name: "Mine", about: "Nice", icons: [.init(folder: "Theme folder", design: red), .init(bundleID: "far.away", appName: "Far", design: red)])
+        library.addPack(old)
+        studio.put(green, on: [target, new])
+        var pack = studio.updated(old)
+        #expect(pack.id == old.id && pack.icons.count == 3 && pack.design(for: target) == green && pack.design(for: new) == green && pack.icons[1] == old.icons[1])
+        #expect(studio.updated(pack) == pack)
+        pack.name = "Better"
+        library.changePack(pack)
+        #expect(library.packs.filter { $0.id == "test.own" }.map(\.name) == ["Better"])
+        studio.tab = .themes
+        studio.bringBack()
+        #expect(library.packs.first { $0.id == "test.own" } == old)
+        // Two folders with one name also say where they are.
+        let twin = try folder("Else/Theme folder")
+        #expect(!studio.isDouble(target))
+        studio.add(folder: twin.url)
+        #expect(studio.isDouble(target) && studio.isDouble(twin) && !studio.isDouble(new) && twin.place != target.place)
+        studio.forgetDrafts()
+        library.removePack("test.own")
+        for one in [target, new, twin] { studio.remove(one) }
+        studio.tab = .apps
+    }
+
+    /// I-01: white pictures without see-through corners are white too.
+    @Test func whitePicturesAreWhite() throws {
+        func theme(_ colour: NSColor) throws -> Pack {
+            let image = try #require(Images.add(try picture(colour, width: 256, height: 256)))
+            #expect(!image.isCutOut)
+            return Pack(name: "Flat", icons: [.init(appName: "A", design: Design { $0.use(image: image.name, isCutOut: image.isCutOut) })])
+        }
+        let white = try theme(.white), blue = try theme(.blue)
+        #expect(Fitting.of(white).isWhite && !Fitting.of(blue).isWhite)
+    }
+
+    /// ⌘F on the settings: in both languages, also with other words, and every setting is in the list.
+    @Test @MainActor func settingsAreFound() throws {
+        func first(_ query: String) -> String? { Setting.find(query).first?.title }
+        #expect(first("doorzichtig") == "Panels" && first("transparency") == "Panels" && first("LANGUAGE") == "Language" && first("taal") == "Language")
+        #expect(first("koffie") == "Ikooniko is free and stays free" && first("dock restart") == "You still see an old icon" && first("lettertype") == "Letters")
+        #expect(Setting.find("").isEmpty && Setting.find("   ").isEmpty && Setting.find("qqqxyz").isEmpty)
+        #expect(Set(Setting.all.map(\.id)).count == Setting.all.count)
+        // Every row in the code of these pages.
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/Ikooniko")
+        func code(_ name: String, from start: String) throws -> Substring {
+            let text = try String(contentsOf: sources.appendingPathComponent(name), encoding: .utf8)
+            return text[try #require(text.range(of: start)).lowerBound...]
+        }
+        let known = Set(Setting.all.map(\.title) + Setting.all.map(\.group)), pages = [try code("MainView.swift", from: "struct SettingsPage"), try code("LookPage.swift", from: "struct LookPage"), try code("Updater.swift", from: "struct UpdateSettings")]
+        // Only there while something is wrong.
+        let hidden = ["macOS does not allow notifications of Ikooniko"]
+        var rows = Set<String>()
+        for page in pages { for match in page.matches(of: #/\b(?:SettingsGroup|SwitchRow|MenuRow|Row|Amount)\((?:title: )?L\("([^"]+)"/#) { rows.insert(String(match.1)) } }
+        #expect(rows.count > 25)
+        for row in rows where !hidden.contains(row) { #expect(known.contains(row), "\(row)") }
+        // And what lights up is really on a page.
+        let all = pages.joined()
+        for setting in Setting.all { #expect(all.contains("L(\"\(setting.spot)\""), "\(setting.spot)") }
+        let studio = Studio.shared
+        studio.tab = .settings; studio.search = "corners"
+        studio.show(try #require(Setting.find("corners").first))
+        #expect(studio.tab == .look && studio.search.isEmpty && studio.spot == L("Corners"))
+        studio.tab = .apps
+        #expect(studio.spot == nil)
+    }
+
+    @Test func themesAreFound() {
+        let pack = Pack(name: "Été", author: "Emma", about: "For the beach", icons: [])
+        #expect(pack.fits(Wanted("ete emma")) && pack.fits(Wanted("BEACH")) && !pack.fits(Wanted("ete noah")))
+        for pack in Looks.packs { for name in Wanted.both(pack.name) { #expect(pack.fits(Wanted(name))) } }
+    }
+
     /// B-13: icons that did change are not called unchanged.
     @Test func skippedIsNotNothing() {
         #expect(Library.cancelled(done: 0) == L("Nothing was changed: the password was not given."))

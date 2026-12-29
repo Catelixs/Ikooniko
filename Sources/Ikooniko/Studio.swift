@@ -79,14 +79,27 @@ final class Studio: ObservableObject {
         }
     }
 
-    @Published var tab = Tab.apps { didSet { if tab != oldValue { layer = nil } } }
+    @Published var tab = Tab.apps { didSet { if tab != oldValue { layer = nil; library.showsRemoved = false; search = ""; spot = nil } } }
+    /// What someone looks for on the pages with settings and themes. Goes away with the page.
+    @Published var search = ""
+    /// The setting that lights up. See Search.swift.
+    @Published var spot: String?
+    var spotEnd: DispatchWorkItem?
     @Published var filter = Filter.all
     @Published var query = ""
     @Published var page = Page.styles
     @Published private(set) var apps: [Target] = [] { didSet { places = nil } }
-    @Published private(set) var folders: [Target] = [] { didSet { places = nil } }
+    @Published private(set) var folders: [Target] = [] { didSet { (places, doubles) = (nil, nil) } }
     /// Finds a target quickly, also between a thousand folders.
     private var places: [String: Target]?
+    /// Names that more than one folder has; those also show where they are.
+    private var doubles: Set<String>?
+    func isDouble(_ target: Target) -> Bool {
+        guard target.isFolder else { return false }
+        let known = doubles ?? Set(Dictionary(grouping: folders) { $0.name.lowercased() }.filter { $0.value.count > 1 }.keys)
+        doubles = known
+        return known.contains(target.name.lowercased())
+    }
     @Published private(set) var dock: [String] = []
     @Published private var chosenApps: [String] = []
     @Published private var chosenFolders: [String] = []

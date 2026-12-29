@@ -89,6 +89,11 @@ private struct Preview: View {
                 }
             }
             Text(count > 1 ? L("%d selected", count) : target.name).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+            // Two folders can have one name.
+            if count == 1, target.isFolder {
+                Button { NSWorkspace.shared.activateFileViewerSelecting([target.url]) } label: { Text(target.place).font(.system(size: 11)).foregroundColor(.secondary).lineLimit(1).truncationMode(.middle).padding(.horizontal, 12) }
+                    .buttonStyle(.plain).help(L("Show in Finder") + "\n" + target.path).accessibilityLabel(L("Show in Finder") + ": " + target.place)
+            }
         }
         .padding(.vertical, 12).frame(maxWidth: .infinity)
         .background(style.shape().fill(Color(nsColor: style.box)))

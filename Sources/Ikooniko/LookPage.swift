@@ -20,6 +20,7 @@ struct Relative {
 
 struct LookPage: View {
     @ObservedObject var settings: AppSettings
+    @ObservedObject var studio: Studio
     @Environment(\.style) private var style
     private let family = Relative.all()
 
@@ -28,7 +29,7 @@ struct LookPage: View {
     }
 
     var body: some View {
-        ScrollView {
+        Searchable(studio: studio) {
             HStack(alignment: .top, spacing: 24) {
                 VStack(spacing: 14) { themes }.frame(maxWidth: .infinity)
                 VStack(spacing: 14) { own }.frame(maxWidth: .infinity)
@@ -44,6 +45,7 @@ struct LookPage: View {
             }
             .pickerStyle(.segmented).labelsHidden().fixedSize()
         }
+        .modifier(Spot(title: L("Start with a theme")))
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
             ForEach(UITheme.allCases, id: \.self) { theme in
                 Button { settings.change { $0.uiTheme = theme; $0.uiLook.followTheme() } } label: {
@@ -69,6 +71,7 @@ struct LookPage: View {
         }
         .foregroundColor(.white).padding(.horizontal, 16).frame(height: 60)
         .background(style.shape().fill(LinearGradient(colors: ["#7A4DFF", "#D0336B", "#C2521D"].map { Color(hex: $0) }, startPoint: .leading, endPoint: .trailing)))
+        .modifier(Spot(title: L("Surprise me")))
         if !family.isEmpty {
             Panel {
                 ForEach(family, id: \.name) { other in
@@ -92,7 +95,7 @@ struct LookPage: View {
         let look = settings.values.uiLook
         Heading(title: L("Make it your own")) { Button(L("Reset")) { settings.change { $0.uiLook = UILook() } }.controlSize(.small) }
         Panel {
-            Text(L("Colour of buttons"))
+            Text(L("Colour of buttons")).modifier(Spot(title: L("Colour of buttons")))
             HStack(spacing: 4) {
                 let themed = Color(nsColor: Style(settings.values.uiTheme, dark: style.dark).accent)
                 Swatch(colours: [themed, themed], isSelected: look.accent == UILook.theme, title: L("Colour of the theme")) { bind(\.accent).wrappedValue = UILook.theme }
@@ -107,9 +110,9 @@ struct LookPage: View {
             if look.background == .colour { HStack(spacing: 4) { colours(bind(\.colour)) } }
         }
         Panel {
-            Amount(title: L("Corners"), value: bind(\.corners), range: UILook.cornerRange)
-            Amount(title: L("Panels"), value: bind(\.panels), range: 0...1, percent: true)
-            Amount(title: L("Pictures"), value: bind(\.pictures), range: UILook.pictureRange)
+            Amount(title: L("Corners"), value: bind(\.corners), range: UILook.cornerRange).modifier(Spot(title: L("Corners")))
+            Amount(title: L("Panels"), value: bind(\.panels), range: 0...1, percent: true).modifier(Spot(title: L("Panels")))
+            Amount(title: L("Pictures"), value: bind(\.pictures), range: UILook.pictureRange).modifier(Spot(title: L("Pictures")))
         }
         Panel {
             MenuRow(L("Letters"), bind(\.letters), UILook.Letters.allCases.map { ($0, $0.title) })

@@ -7,44 +7,69 @@ struct PacksPage: View {
     @ObservedObject private var backdrop = Backdrop.shared
     @Environment(\.style) private var style
     @Local private var isMaking = false
+    @Local private var changing: Pack?
 
     private var chosen: Pack? { (library.packs + backdrop.packs + Looks.packs).first { $0.id == studio.packID } }
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
-                    Heading(L("Your themes"))
-                    LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
-                        Button { isMaking = true } label: {
-                            VStack(spacing: 6) {
-                                style.shape(0.75).fill(style.accentColor.opacity(0.16))
-                                    .overlay(style.shape(0.75).strokeBorder(style.accentColor, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
-                                    .overlay(Image(systemName: "plus").font(.system(size: 22, weight: .medium)).foregroundColor(style.accentColor))
-                                    .aspectRatio(1.6, contentMode: .fit)
-                                Text(L("Make a theme of my icons")).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        ForEach(library.packs) { card($0) }
-                    }
-                    if !backdrop.packs.isEmpty {
-                        Heading(L("Goes with your wallpaper")).padding(.top, 6)
-                        LazyVGrid(columns: columns, alignment: .leading, spacing: 14) { ForEach(backdrop.packs) { card($0) } }
-                    }
-                    OnlineSection(studio: studio, library: library).padding(.top, 6)
-                    Heading(L("For your whole Mac")).padding(.top, 6)
-                    LazyVGrid(columns: columns, alignment: .leading, spacing: 14) { ForEach(Looks.packs) { card($0) } }
-                }
-                .padding(.bottom, 8)
+            VStack(spacing: 12) {
+                SearchField(text: $studio.search, prompt: L("Search themes")).frame(maxWidth: 260).frame(maxWidth: .infinity, alignment: .leading)
+                ScrollView { list.padding(.bottom, 8) }
             }
             side.frame(width: 300)
         }
         .padding(.horizontal, 24)
         .onAppear { if chosen == nil { studio.packID = (library.packs.first ?? Looks.packs[0]).id } }
         .sheet(isPresented: $isMaking) { MakePack(studio: studio, library: library) }
+        .background { Color.clear.sheet(item: $changing) { EditPack(pack: $0, studio: studio, library: library) } }
         .sheet(item: $studio.question) { FillSheet(question: $0, studio: studio) }
+    }
+
+    @ViewBuilder private var list: some View {
+        let wanted = Wanted(studio.search)
+        if wanted.isEmpty { everything } else {
+            let packs = (library.packs + backdrop.packs + Looks.packs).filter { $0.fits(wanted) }, online = OnlinePacks.all.filter { wanted.fits([$0.name, $0.author] + Wanted.both($0.about)) }
+            VStack(alignment: .leading, spacing: 12) {
+                if packs.isEmpty, online.isEmpty {
+                    VStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass").font(.system(size: 26)).foregroundColor(.secondary)
+                        Text(L("Nothing found for “%@”", studio.search)).font(.system(size: 14, weight: .semibold))
+                        Button(L("Show everything")) { studio.search = "" }
+                    }
+                    .frame(maxWidth: .infinity).padding(.top, 70)
+                }
+                if !packs.isEmpty { LazyVGrid(columns: columns, alignment: .leading, spacing: 14) { ForEach(packs) { card($0) } } }
+                if !online.isEmpty { OnlineSection(studio: studio, library: library, sources: online) }
+            }
+        }
+    }
+
+    private var everything: some View {
+        LazyVStack(alignment: .leading, spacing: 12) {
+            Heading(L("Your themes"))
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
+                Button { isMaking = true } label: {
+                    VStack(spacing: 6) {
+                        style.shape(0.75).fill(style.accentColor.opacity(0.16))
+                            .overlay(style.shape(0.75).strokeBorder(style.accentColor, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+                            .overlay(Image(systemName: "plus").font(.system(size: 22, weight: .medium)).foregroundColor(style.accentColor))
+                            .aspectRatio(1.6, contentMode: .fit)
+                        Text(L("Make a theme of my icons")).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                ForEach(library.packs) { card($0) }
+            }
+            if !backdrop.packs.isEmpty {
+                Heading(L("Goes with your wallpaper")).padding(.top, 6)
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 14) { ForEach(backdrop.packs) { card($0) } }
+            }
+            OnlineSection(studio: studio, library: library).padding(.top, 6)
+            Heading(L("For your whole Mac")).padding(.top, 6)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 14) { ForEach(Looks.packs) { card($0) } }
+        }
     }
 
     private var columns: [GridItem] { [GridItem(.adaptive(minimum: max(150, style.pictures)), spacing: 14)] }
@@ -74,6 +99,7 @@ struct PacksPage: View {
                     Button { studio.start(pack, appliesNow: true) } label: { Label(L("Apply right away"), systemImage: "checkmark").frame(maxWidth: .infinity) }.disabled(matches.isEmpty || studio.isBusy)
                     Note(L("With Try it first you see everything before anything changes, and you can leave icons out."))
                     if isMine {
+                        if !pack.id.hasPrefix(OnlinePacks.prefix) { Button { changing = pack } label: { Label(L("Change or update…"), systemImage: "pencil").frame(maxWidth: .infinity) } }
                         HStack {
                             Button { studio.export(pack) } label: { Label(L("Share…"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
                             Button { library.removePack(pack.id); studio.packID = Looks.packs[0].id } label: { Label(L("Remove"), systemImage: "trash").frame(maxWidth: .infinity) }
@@ -116,6 +142,7 @@ private struct Collage: View {
 private struct OnlineSection: View {
     @ObservedObject var studio: Studio
     @ObservedObject var library: Library
+    var sources = OnlinePacks.all
     @ObservedObject private var online = OnlinePacks.shared
     @ObservedObject private var network = NuvikoOnline.shared
 
@@ -129,7 +156,7 @@ private struct OnlineSection: View {
             Heading(L("Whole icon packs, free to download"))
             Note(L("Made by others, and free to use. The pack comes from GitHub in one piece; your Mac itself looks which icons fit your apps, so nobody sees what you have."))
             OfflineNotice(.other(en: "Getting an icon pack works again once you are online.", nl: "Een icoonpakket ophalen lukt weer zodra je online bent."), dutch: NuvikoFamily.isDutch)
-            ForEach(OnlinePacks.all) { source in
+            ForEach(sources) { source in
                 Panel {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {

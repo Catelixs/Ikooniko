@@ -30,7 +30,7 @@ struct MainView: View {
                     case .creator: CreatorPage(studio: studio, library: library)
                     case .library: LibraryPage(studio: studio, library: library)
                     case .themes: PacksPage(studio: studio, library: library)
-                    case .look: LookPage(settings: settings)
+                    case .look: LookPage(settings: settings, studio: studio)
                     case .settings: SettingsPage(settings: settings, library: library, studio: studio)
                     case .inspector: InspectorPage(studio: studio, library: library)
                     case .history: HistoryPage()
@@ -76,6 +76,10 @@ struct MainView: View {
             } else if let message = library.message {
                 Text(message).lineLimit(2)
                 Button(L("OK")) { library.message = nil }.controlSize(.small)
+            } else if library.showsRemoved, let removed = studio.lastRemoved {
+                Text(removed.text).lineLimit(1)
+                Button(L("Undo")) { studio.bringBack() }.controlSize(.small)
+                Button(L("OK")) { library.showsRemoved = false }.controlSize(.small)
             } else if !library.waiting.isEmpty {
                 Text(L("Icons removed by an update: %d", library.waiting.count)).foregroundColor(.orange)
                 Button(L("Put back…")) { Task { await library.reapply(quietly: false) } }.controlSize(.small)
@@ -282,7 +286,7 @@ struct SettingsPage: View {
     }
 
     var body: some View {
-        ScrollView {
+        Searchable(studio: studio) {
             VStack(spacing: 18) {
                 SettingsGroup(L("General")) {
                     MenuRow(L("Light or dark"), Binding(get: { settings.values.uiAppearance }, set: { new in settings.change { $0.uiAppearance = new } }), UIAppearance.allCases.map { ($0, $0.title) })
