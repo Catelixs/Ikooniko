@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://github.com/Catelixs/Ikooniko/releases/latest"><img src="docs/images/readme/hero-en.webp" width="100%" alt="Ikooniko: a window of colourful folders, each with its own colour, sign or photo, in front of a window of plain blue folders"></a>
+<a href="https://github.com/Catelixs/Ikooniko/releases/latest"><img src="docs/images/readme/hero-en.svg" width="100%" alt="Ikooniko: a window of colourful folders, each with its own colour, sign or photo, in front of a window of plain blue folders"></a>
 
 # Ikooniko
 
@@ -20,19 +20,19 @@ Every Mac comes with the same blue folders and the same app icons. **Ikooniko gi
 
 ## What you can do with it
 
-<img src="docs/images/readme/folder-en.webp" width="100%" alt="One folder, your look: a colour, a sign, or a photo of a cat with a word on it">
+<img src="docs/images/readme/folder-en.svg" width="100%" alt="One folder, your look: a colour, a sign, or a photo of a cat with a word on it">
 
 Drop a photo on a folder, or choose a colour and a symbol. **Fitting sign** even looks at the name: Music gets a note, School a graduation cap.
 
 <br>
 
-<img src="docs/images/readme/make-en.webp" width="100%" alt="Make your own icon in the Icon Creator, with shapes, symbols and colours">
+<img src="docs/images/readme/make-en.svg" width="100%" alt="Make your own icon in the Icon Creator, with shapes, symbols and colours">
 
 The Icon Creator starts from nothing: an image, a symbol, an emoji or text. Keep what you make in your Library, and use it on any app or folder.
 
 <br>
 
-<img src="docs/images/readme/theme-en.webp" width="100%" alt="Apps and folders in one style: the themes Midnight, Sunset, Candy and Ocean">
+<img src="docs/images/readme/theme-en.svg" width="100%" alt="Apps and folders in one style: the themes Midnight, Sunset, Candy and Ocean">
 
 24 styles work with the icons you already have. Or download a whole icon pack, such as WhiteSur or Papirus, and let **Find match** pick colours that go with your wallpaper.
 

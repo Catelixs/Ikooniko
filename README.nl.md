@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://github.com/Catelixs/Ikooniko/releases/latest"><img src="docs/images/readme/hero-nl.webp" width="100%" alt="Ikooniko: een venster met kleurige mappen, elk met een eigen kleur, teken of foto, vóór een venster met gewone blauwe mappen"></a>
+<a href="https://github.com/Catelixs/Ikooniko/releases/latest"><img src="docs/images/readme/hero-nl.svg" width="100%" alt="Ikooniko: een venster met kleurige mappen, elk met een eigen kleur, teken of foto, vóór een venster met gewone blauwe mappen"></a>
 
 # Ikooniko
 
@@ -20,19 +20,19 @@ Elke Mac begint met dezelfde blauwe mappen en dezelfde app-iconen. **Met Ikoonik
 
 ## Wat je ermee kunt
 
-<img src="docs/images/readme/folder-nl.webp" width="100%" alt="Eén map, jouw stijl: een kleur, een teken, of een foto van een kat met een woord erop">
+<img src="docs/images/readme/folder-nl.svg" width="100%" alt="Eén map, jouw stijl: een kleur, een teken, of een foto van een kat met een woord erop">
 
 Sleep een foto op een map, of kies een kleur en een symbool. **Passend teken** kijkt zelfs naar de naam: Muziek krijgt een noot, School een afstudeerhoed.
 
 <br>
 
-<img src="docs/images/readme/make-nl.webp" width="100%" alt="Maak je eigen icoon in de Icoonmaker, met vormen, symbolen en kleuren">
+<img src="docs/images/readme/make-nl.svg" width="100%" alt="Maak je eigen icoon in de Icoonmaker, met vormen, symbolen en kleuren">
 
 De Icoonmaker begint met niets: een afbeelding, een symbool, een emoji of tekst. Bewaar wat je maakt in je Bibliotheek, en gebruik het voor elke app of map.
 
 <br>
 
-<img src="docs/images/readme/theme-nl.webp" width="100%" alt="Apps en mappen in één stijl: de thema's Middernacht, Zonsondergang, Snoep en Oceaan">
+<img src="docs/images/readme/theme-nl.svg" width="100%" alt="Apps en mappen in één stijl: de thema's Middernacht, Zonsondergang, Snoep en Oceaan">
 
 24 stijlen werken met de iconen die je al hebt. Of download een heel icoonpakket, zoals WhiteSur of Papirus, en laat **Zoek een match** kleuren kiezen die bij je achtergrond passen.
 
