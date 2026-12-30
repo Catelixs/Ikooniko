@@ -103,7 +103,7 @@ final class Studio: ObservableObject {
         if labels == nil {
             var new: [String: String] = [:]
             for same in Dictionary(grouping: folders, by: { $0.name.lowercased() }).values where same.count > 1 {
-                let around = Dictionary(grouping: same) { $0.url.deletingLastPathComponent().lastPathComponent }
+                let around = Dictionary(grouping: same) { DockGroups.has($0.path) ? $0.place : $0.url.deletingLastPathComponent().lastPathComponent }
                 for (name, list) in around { for folder in list { new[folder.path] = list.count > 1 ? folder.place : name } }
             }
             labels = new
@@ -187,8 +187,13 @@ final class Studio: ObservableObject {
         func without(_ drafts: [String: Design]) -> [String: Design] { drafts.filter { !gone.contains($0.key) } }
         if drafts.keys.contains(where: gone.contains) { drafts = without(drafts) }
         (undoStack, redoStack) = (undoStack.map(without), redoStack.map(without))
+        // A step that only was about these would undo nothing.
+        while undoStack.last == drafts { undoStack.removeLast() }
+        while redoStack.last == drafts { redoStack.removeLast() }
         folders.removeAll { gone.contains($0.path) }
-        if chosenFolders.contains(where: gone.contains) { chosenFolders.removeAll(where: gone.contains) }
+        guard chosenFolders.contains(where: gone.contains) else { return }
+        chosenFolders.removeAll(where: gone.contains)
+        if chosenFolders.isEmpty, let first = folders.first(where: { !$0.isProtected }) ?? folders.first { chosenFolders = [first.path] }
     }
 
     /// Waits for the first list of apps.

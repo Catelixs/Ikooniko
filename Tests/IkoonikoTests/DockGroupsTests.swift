@@ -101,4 +101,34 @@ extension IkoonikoTests {
         library.removeFolder(stays.folder.standardizedFileURL.path)
         studio.forgetDrafts()
     }
+
+    /// The code of a group is never shown, and something stays chosen.
+    @Test @MainActor func groupsWithTheSameName() throws {
+        let files = FileManager.default, library = Library.shared, studio = Studio.shared, one = try group("Games"), two = try group("Games"), own = AppInfo.support.appendingPathComponent("Mine/Games")
+        try files.createDirectory(at: own, withIntermediateDirectories: true)
+        defer { for place in [one.home, two.home, own.deletingLastPathComponent()] { try? files.removeItem(at: place) } }
+        studio.forgetDrafts()
+        for folder in [own, two.folder, one.folder] { studio.add(folder: folder) }
+        let first = try #require(studio.target(one.folder.standardizedFileURL.path)), other = try #require(studio.target(own.standardizedFileURL.path))
+        #expect(first.place == "Dockiko" && studio.placeLabel(first) == "Dockiko" && studio.placeLabel(other) == "Mine")
+        studio.change { $0 = plain("#FF0000") }
+        #expect(studio.selection == [first.path] && studio.drafts[first.path] != nil && studio.canUndo)
+        try files.removeItem(at: one.home)
+        studio.follow()
+        #expect(studio.selection.count == 1 && studio.selection != [first.path] && studio.selected.count == 1 && !studio.canUndo)
+        for folder in [own, two.folder] { library.removeFolder(folder.standardizedFileURL.path) }
+        studio.refresh()
+    }
+
+    @Test @MainActor func aThousandGroupsGone() throws {
+        let library = Library.shared, studio = Studio.shared, groups = try (0..<1000).map { try group("Group \($0)") }
+        defer { for one in groups { try? FileManager.default.removeItem(at: one.home) } }
+        let before = library.folders
+        library.addFolders(groups.map(\.folder))
+        for one in groups { try FileManager.default.removeItem(at: one.home) }
+        let start = Date()
+        studio.follow()
+        print("STRESS 1000 groups gone:", Int(Date().timeIntervalSince(start) * 1000), "ms")
+        #expect(Date().timeIntervalSince(start) < 3 && library.folders == before)
+    }
 }

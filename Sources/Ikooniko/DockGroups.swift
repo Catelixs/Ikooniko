@@ -30,6 +30,9 @@ enum DockGroups {
         return folders.first { IconFile.isSet($0.path) } ?? folders.first
     }
 
+    /// Whether this is the folder of a group. Its real place says nothing to anybody.
+    static func has(_ path: String, in root: URL = root) -> Bool { path.contains("/Dockiko/Groups/") && path.hasPrefix(root.standardizedFileURL.path + "/") }
+
     /// Whether this was the folder of a group that is not there any more.
     static func isGone(_ path: String, in root: URL = root) -> Bool {
         // Asked about every folder in the list, so quickly.

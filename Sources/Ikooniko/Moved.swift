@@ -141,7 +141,7 @@ extension IconFile {
 
 extension Target {
     /// The folder it is in, short: "~/Documents".
-    var place: String { (url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath }
+    var place: String { DockGroups.has(path) ? "Dockiko" : (url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath }
 }
 
 extension Studio {
