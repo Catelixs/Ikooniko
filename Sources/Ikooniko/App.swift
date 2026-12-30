@@ -208,7 +208,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
         guard statusItem == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "app.gift", accessibilityDescription: AppInfo.name)
+        item.button?.image = NSImage(systemSymbolName: "folder", accessibilityDescription: AppInfo.name)
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
