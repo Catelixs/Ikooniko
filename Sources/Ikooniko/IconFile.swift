@@ -102,7 +102,10 @@ enum IconFile {
     static func restore(_ path: String) throws {
         guard NSWorkspace.shared.setIcon(nil, forFile: path, options: []), !isSet(path) else { throw Problem.notAllowed(title(path)) }
         if let old = backup(path) {
-            try FileManager.default.copyItem(at: old, to: URL(fileURLWithPath: path).appendingPathComponent(name))
+            let icon = URL(fileURLWithPath: path).appendingPathComponent(name)
+            // Left there when Ikooniko stopped in the middle of this.
+            try? FileManager.default.removeItem(at: icon)
+            try FileManager.default.copyItem(at: old, to: icon)
             var bytes = information(path)
             bytes[8] |= 0x04
             guard setxattr(path, attribute, bytes, 32, 0, 0) == 0 else { throw Problem.notAllowed(title(path)) }
@@ -122,6 +125,13 @@ enum IconFile {
     static func backup(_ path: String) -> URL? {
         let file = backups.appendingPathComponent(key(path), isDirectory: true).appendingPathComponent(name)
         return FileManager.default.fileExists(atPath: file.path) ? file : nil
+    }
+
+    /// The icon from before Ikooniko is on it again. The picture is in the second part of the file; the first part is always empty.
+    static func isBack(_ path: String) -> Bool {
+        func picture(_ file: URL) -> Data? { try? Data(contentsOf: file.appendingPathComponent("..namedfork/rsrc")) }
+        guard isSet(path), let old = backup(path).flatMap(picture), !old.isEmpty else { return false }
+        return picture(URL(fileURLWithPath: path).appendingPathComponent(name)) == old
     }
 
     static func dropBackup(_ path: String) { try? FileManager.default.removeItem(at: backups.appendingPathComponent(key(path), isDirectory: true)) }

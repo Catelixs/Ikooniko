@@ -660,6 +660,7 @@ final class Studio: ObservableObject {
         guard !found.isEmpty else { library.message = L("There are no folders in %@.", target.name); return }
         // More than this would only make the list unusable.
         let used = found.prefix(200)
+        follow(isSure: true)
         library.addFolders(Array(used))
         folders = Target.knownFolders + library.folders.map { .folder(URL(fileURLWithPath: $0)) }
         (tab, filter, query) = (.folders, .all, "")

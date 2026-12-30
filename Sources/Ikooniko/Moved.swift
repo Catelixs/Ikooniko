@@ -78,7 +78,7 @@ extension Library {
         for path in mine {
             let isFolder = applied[path]?.isFolder ?? own.contains(path)
             if let number = Moved.number(path) {
-                if let note = notes[path], note.number != number, isFolder { moved[path] = Moved.find(note, insteadOf: path) } else if isFolder, !usual.contains(path) { moved[path] = Moved.written(path) }
+                if let note = notes[path], note.number != number, isFolder { moved[path] = Moved.find(note, insteadOf: path) } else if !usual.contains(path) { moved[path] = Moved.written(path) }
                 // New here, or an update of an app.
                 if moved[path] == nil, notes[path]?.number != number { notes[path] = Moved.note(path) }
                 continue

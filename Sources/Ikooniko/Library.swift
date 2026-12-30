@@ -72,6 +72,8 @@ final class Library: ObservableObject {
     @Published private(set) var removed: [Removed] = []
     /// The line at the bottom about it.
     @Published var showsRemoved = false
+    /// How many were removed before this line came. Someone saw those already.
+    private var seenRemoved = 0
     @Published var message: String?
     /// macOS stopped a change; the message gets a button to the right place in System Settings.
     @Published var needsPermission = false
@@ -103,6 +105,8 @@ final class Library: ObservableObject {
     /// What Ikooniko is about to change. Only there while it is busy.
     private let journal: URL
     private var lastSave = Date.distantPast
+    /// The last time did not work.
+    private var isUnsaved = false
 
     struct Plan: Codable { var icons: [String: Applied] = [:], back: [String] = [] }
 
@@ -138,10 +142,10 @@ final class Library: ObservableObject {
         guard let began = (try? FileManager.default.attributesOfItem(atPath: journal.path))?[.modificationDate] as? Date else { return }
         guard let plan = try? JSONDecoder().decode(Plan.self, from: Data(contentsOf: journal)) else { try? FileManager.default.removeItem(at: journal); return }
         // Already back to its original: otherwise that would look like an update that took the icon away.
-        for path in plan.back where applied[path] != nil && !IconFile.isSet(path) {
+        for path in plan.back where applied[path] != nil && (!IconFile.isSet(path) || IconFile.isBack(path)) {
             // Stopped right before the icon from before Ikooniko was put back. When that does not work now, it stays known.
             if IconFile.backup(path) != nil {
-                guard (try? IconFile.restore(path)) != nil else { continue }
+                guard IconFile.isBack(path) || (try? IconFile.restore(path)) != nil else { continue }
                 IconFile.dropBackup(path)
             }
             applied[path] = nil
@@ -169,8 +173,10 @@ final class Library: ObservableObject {
         do {
             try FileManager.default.createDirectory(at: AppInfo.support, withIntermediateDirectories: true)
             try encoder.encode(document).write(to: file, options: .atomic)
+            if isUnsaved { isUnsaved = false; writeNotes() }
             return true
         } catch {
+            isUnsaved = true
             message = L("Your icons could not be saved: %@", error.localizedDescription)
             return false
         }
@@ -185,6 +191,7 @@ final class Library: ObservableObject {
     func relocate(_ moved: [String: String], _ new: [String: Moved.Note]) {
         guard !moved.isEmpty || new != notes else { return }
         notes = new
+        // After the list itself, which can fail on a full disk.
         defer { writeNotes() }
         if !moved.isEmpty {
             var changed = applied
@@ -195,7 +202,7 @@ final class Library: ObservableObject {
                 guard let item = applied[old] else { continue }
                 changed[new] = item
                 // An app that is not in the usual place any more is only in the list when it is known here.
-                if !item.isFolder, !apps.contains(old), !apps.contains(new) { apps.append(new) }
+                if !item.isFolder, !apps.contains(old), !apps.contains(new), old.lowercased() != new.lowercased() { apps.append(new) }
             }
             func places(_ list: [String]) -> [String] { var seen = Set<String>(); return list.map { moved[$0] ?? $0 }.filter { seen.insert($0).inserted } }
             (folders, apps) = (places(folders), places(apps))
@@ -207,7 +214,9 @@ final class Library: ObservableObject {
         }
     }
 
+    /// Never newer than the list on the disk: after a new start the old places in it could not be found any more.
     private func writeNotes() {
+        guard !isUnsaved else { return }
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
         try? FileManager.default.createDirectory(at: AppInfo.support, withIntermediateDirectories: true)
@@ -218,7 +227,14 @@ final class Library: ObservableObject {
         let known = Set(folders + Target.knownFolders.map(\.path)), new = urls.map(\.standardizedFileURL.path).filter { !known.contains($0) }
         guard !new.isEmpty else { return }
         folders += new
+        note(new)
         save()
+    }
+
+    /// Where these are now, right when they come in the list: they can be renamed before Ikooniko looks at everything again.
+    private func note(_ paths: [String]) {
+        for path in paths { notes[path] = Moved.note(path) }
+        writeNotes()
     }
 
     private func writeEarlier() { earlier.trim(); earlier.write(earlierFile) }
@@ -231,7 +247,7 @@ final class Library: ObservableObject {
 
     func removeFolder(_ path: String) { folders.removeAll { $0 == path }; dropEarlier(path); save() }
     private func dropEarlier(_ path: String) { if earlier.places[path] != nil { earlier.forget(path); writeEarlier() } }
-    func addApp(_ path: String) { if !apps.contains(path) { apps.append(path); save() } }
+    func addApp(_ path: String) { if !apps.contains(path) { apps.append(path); note([path]); save() } }
     func removeApp(_ path: String) { apps.removeAll { $0 == path }; dropEarlier(path); save() }
     func addColour(_ hex: String) { if !colours.contains(hex) { colours = Array((colours + [hex]).suffix(27)); save() } }
     func removeColour(_ hex: String) { colours.removeAll { $0 == hex }; save() }
@@ -293,7 +309,10 @@ final class Library: ObservableObject {
     }
 
     private func remember(_ gone: Removed) {
-        removed = (removed + [gone]).suffix(50)
+        if !showsRemoved { seenRemoved = removed.count }
+        let all = removed + [gone]
+        removed = all.suffix(50)
+        seenRemoved = max(0, seenRemoved - (all.count - removed.count))
         showsRemoved = true
         save()
     }
@@ -301,13 +320,15 @@ final class Library: ObservableObject {
     func bringBack(_ gone: Removed) {
         guard let place = removed.lastIndex(of: gone) else { return }
         removed.remove(at: place)
+        if place < seenRemoved { seenRemoved -= 1 }
         switch gone.item {
         case .style(let style): if !styles.contains(where: { $0.id == style.id }) { styles.insert(style, at: min(gone.index, styles.count)) }
         // Downloaded again meanwhile: then it is there already.
         case .pack(let pack): if !packs.contains(where: { $0.id == pack.id }) { packs.insert(pack, at: min(gone.index, packs.count)) }
         case .changed(let pack): replacePack(pack)
         }
-        showsRemoved = false
+        // Another one of this page that was removed just now: the button stays for that one.
+        if showsRemoved { showsRemoved = removed.dropFirst(seenRemoved).contains { $0.tab == gone.tab } }
         save()
     }
 
@@ -330,6 +351,8 @@ final class Library: ObservableObject {
     private func record(_ target: Target, _ design: Design?, quietly: Bool = false, isFollowing: Bool = false) {
         // With the wallpaper it can change every day; those are not icons that someone chose.
         earlier.add(isFollowing ? nil : applied[target.path]?.design, for: target.path, now: design)
+        // Its first icon, and in no list yet. An older note is about something else that was here.
+        if design != nil, applied[target.path] == nil, notes[target.path] == nil || !folders.contains(target.path) && !apps.contains(target.path) { notes[target.path] = Moved.note(target.path) }
         if let design { applied[target.path] = Applied(design: design, bundleID: target.bundleID, isFolder: target.isFolder) } else {
             applied[target.path] = nil
             IconFile.dropBackup(target.path)
@@ -353,7 +376,7 @@ final class Library: ObservableObject {
         if Target.dock().contains(work.id) { suggestsDock = true }
         record(work.target, work.design)
         writeEarlier()
-        save()
+        if save() { writeNotes() }
         IconFile.announce()
     }
 
@@ -453,7 +476,7 @@ final class Library: ObservableObject {
         malloc_zone_pressure_relief(nil, 0)
         if !done.isEmpty { writeEarlier() }
         let isSaved = save()
-        if isSaved { try? FileManager.default.removeItem(at: journal) }
+        if isSaved { writeNotes(); try? FileManager.default.removeItem(at: journal) }
         if !failed.isEmpty, !isFollowing {
             message = L("This did not work for: %@", failed.prefix(4).joined(separator: ", ") + (failed.count > 4 ? "…" : ""))
         } else if cancelled { message = Self.cancelled(done: done.count) }
