@@ -32,7 +32,7 @@ De Icoonmaker begint met niets: een afbeelding, een symbool, een emoji of tekst.
 
 <br>
 
-<img src="docs/images/readme/theme-nl.svg" width="100%" alt="Apps en mappen in één stijl: de thema's Middernacht, Zonsondergang, Snoep en Oceaan">
+<img src="docs/images/readme/theme-nl.svg" width="100%" alt="Apps en mappen in één stijl: de thema's Middernacht, Zonsondergang, Rozerood en Oceaan">
 
 24 stijlen werken met de iconen die je al hebt. Of download een heel icoonpakket, zoals WhiteSur of Papirus, en laat **Zoek een match** kleuren kiezen die bij je achtergrond passen.
 

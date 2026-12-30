@@ -32,7 +32,7 @@ The Icon Creator starts from nothing: an image, a symbol, an emoji or text. Keep
 
 <br>
 
-<img src="docs/images/readme/theme-en.svg" width="100%" alt="Apps and folders in one style: the themes Midnight, Sunset, Candy and Ocean">
+<img src="docs/images/readme/theme-en.svg" width="100%" alt="Apps and folders in one style: the themes Midnight, Sunset, Rose and Ocean">
 
 24 styles work with the icons you already have. Or download a whole icon pack, such as WhiteSur or Papirus, and let **Find match** pick colours that go with your wallpaper.
 
