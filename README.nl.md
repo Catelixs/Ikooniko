@@ -150,7 +150,7 @@ Ikooniko hoort bij een familie van kleine, gratis apps voor je Mac. Ze hebben de
 | <img src="docs/images/family/Velieko.png" width="48"> | **[Velieko](https://github.com/Catelixs/Velieko)** | Bewegende achtergronden: je eigen video's en foto's, of rustige landschappen, met een klok. | ✅ Beschikbaar |
 | <img src="docs/images/family/Curviko.png" width="48"> | **[Curviko](https://github.com/Catelixs/Curviko)** | Eigen cursors, sporen, klikeffecten en een vriendje dat je muis volgt. | ✅ Beschikbaar |
 | <img src="docs/images/family/Widiko.png" width="48"> | **[Widiko](https://github.com/Catelixs/Widiko)** | Widgets die je zelf ontwerpt: klokken, weer, agenda, foto's en meer. | ✅ Beschikbaar |
-| <img src="docs/images/family/Dockiko.png" width="48"> | **Dockiko** | Thema's en meer manieren om het Dock van je Mac een eigen uiterlijk te geven. | 🔜 Binnenkort |
+| <img src="docs/images/family/Dockiko.png" width="48"> | **[Dockiko](https://github.com/Catelixs/Dockiko)** | Een Dock van jezelf, met looks, animaties en nette groepjes. | ✅ Beschikbaar |
 
 <details>
 <summary><b>Voor ontwikkelaars</b></summary>

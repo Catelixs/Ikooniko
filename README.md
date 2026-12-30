@@ -150,7 +150,7 @@ Ikooniko is part of a family of small, free apps for your Mac. They share one st
 | <img src="docs/images/family/Velieko.png" width="48"> | **[Velieko](https://github.com/Catelixs/Velieko)** | Live wallpapers: your own videos and photos, or calm moving landscapes, with a clock. | ✅ Available |
 | <img src="docs/images/family/Curviko.png" width="48"> | **[Curviko](https://github.com/Catelixs/Curviko)** | Your own cursors, trails, click effects and a little buddy that follows your mouse. | ✅ Available |
 | <img src="docs/images/family/Widiko.png" width="48"> | **[Widiko](https://github.com/Catelixs/Widiko)** | Desktop widgets you design yourself: clocks, weather, calendar, photos and more. | ✅ Available |
-| <img src="docs/images/family/Dockiko.png" width="48"> | **Dockiko** | Themes and more ways to give the Dock of your Mac a look of its own. | 🔜 Soon |
+| <img src="docs/images/family/Dockiko.png" width="48"> | **[Dockiko](https://github.com/Catelixs/Dockiko)** | A Dock of your own, with looks, animations and tidy groups. | ✅ Available |
 
 <details>
 <summary><b>For developers</b></summary>
