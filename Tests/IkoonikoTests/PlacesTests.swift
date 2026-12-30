@@ -152,4 +152,33 @@ extension IkoonikoTests {
         #expect(again.save() && Library(in: home).notes == again.notes && again.notes[last.path] != nil)
         await again.apply([(.folder(last), nil)])
     }
+
+    /// Folders and apps out of a backup, renamed before Ikooniko looked at the places again.
+    @Test @MainActor func movedRightAfterABackup() throws {
+        let home = try home(), library = Library.shared, files = FileManager.default
+        defer { try? files.removeItem(at: home) }
+        let place = try folder("Back", in: home), tool = try app("Back.app", in: home), gone = home.appendingPathComponent("Gone").path
+        let placeNow = home.appendingPathComponent("Back now"), toolNow = home.appendingPathComponent("Back now.app")
+        library.merge(folders: [place.path, gone], apps: [tool.path], colours: [], images: [], styles: [], packs: [])
+        #expect(library.notes[gone] == nil)
+        try files.moveItem(at: place.url, to: placeNow)
+        try files.moveItem(at: tool.url, to: toolNow)
+        library.follow(isSure: true)
+        #expect(library.folders.contains(placeNow.path) && !library.folders.contains(place.path))
+        #expect(library.apps.contains(toolNow.path) && !library.apps.contains(tool.path))
+        for path in library.folders where path.hasPrefix(home.path) { library.removeFolder(path) }
+        for path in library.apps where path.hasPrefix(home.path) { library.removeApp(path) }
+    }
+
+    /// Which screen counts is about this Mac: a backup of another one leaves it alone.
+    @Test @MainActor func backupKeepsTheScreen() throws {
+        let settings = AppSettings.shared, before = settings.values
+        defer { settings.change { $0 = before } }
+        settings.change { $0.screen = "HERE" }
+        var backup = Backup()
+        backup.settings.screen = "ELSEWHERE"
+        backup.settings.joins = .leave
+        Studio.shared.read(backup)
+        #expect(settings.values.screen == "HERE" && settings.values.joins == .leave)
+    }
 }

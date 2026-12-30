@@ -94,7 +94,8 @@ struct MainView: View {
                 Button(L("Restart the Dock")) { Library.restartDock() }.controlSize(.small)
                 Button(L("Not needed")) { library.suggestsDock = false }.controlSize(.small)
             } else if !joining.waiting.isEmpty {
-                Text(joining.waiting.count == 1 ? L("New: %@. Same style as your other apps?", joining.waiting[0].target.name) : L("New apps: %d. Same style as your other apps?", joining.waiting.count)).lineLimit(1)
+                let text = joining.waiting.count == 1 ? L("New: %@. Same style as your other apps?", joining.waiting[0].target.name) : L("New apps: %d. Same style as your other apps?", joining.waiting.count)
+                Text(text).lineLimit(1).help(text)
                 Button(L("Show it")) { joining.join() }.controlSize(.small)
                 Button(L("Not needed")) { joining.dismiss() }.controlSize(.small)
             } else if let count = rematch {

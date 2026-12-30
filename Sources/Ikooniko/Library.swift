@@ -227,8 +227,8 @@ final class Library: ObservableObject {
         let known = Set(folders + Target.knownFolders.map(\.path)), new = urls.map(\.standardizedFileURL.path).filter { !known.contains($0) }
         guard !new.isEmpty else { return }
         folders += new
-        note(new)
         save()
+        note(new)
     }
 
     /// Where these are now, right when they come in the list: they can be renamed before Ikooniko looks at everything again.
@@ -247,7 +247,7 @@ final class Library: ObservableObject {
 
     func removeFolder(_ path: String) { folders.removeAll { $0 == path }; dropEarlier(path); save() }
     private func dropEarlier(_ path: String) { if earlier.places[path] != nil { earlier.forget(path); writeEarlier() } }
-    func addApp(_ path: String) { if !apps.contains(path) { apps.append(path); note([path]); save() } }
+    func addApp(_ path: String) { if !apps.contains(path) { apps.append(path); save(); note([path]) } }
     func removeApp(_ path: String) { apps.removeAll { $0 == path }; dropEarlier(path); save() }
     func addColour(_ hex: String) { if !colours.contains(hex) { colours = Array((colours + [hex]).suffix(27)); save() } }
     func removeColour(_ hex: String) { colours.removeAll { $0 == hex }; save() }
@@ -286,13 +286,15 @@ final class Library: ObservableObject {
             var known = Set(to.map(key))
             return items.filter { known.insert(key($0)).inserted }
         }
-        self.folders += new(folders, next: self.folders) { $0 }
-        self.apps += new(apps, next: self.apps) { $0 }
+        let places = (folders: new(folders, next: self.folders) { $0 }, apps: new(apps, next: self.apps) { $0 })
+        self.folders += places.folders
+        self.apps += places.apps
         self.colours = Array((self.colours + colours.filter { !self.colours.contains($0) }).suffix(27))
         self.images = Array((self.images + images.filter { !self.images.contains($0) }).prefix(60))
         self.styles += new(styles, next: self.styles, \.id)
         self.packs += new(packs, next: self.packs, \.id)
         save()
+        note(places.folders + places.apps)
     }
     func addPack(_ pack: Pack) { packs.removeAll { $0.id == pack.id }; packs.insert(pack, at: 0); save() }
     func replacePack(_ pack: Pack) { if let place = packs.firstIndex(where: { $0.id == pack.id }) { packs[place] = pack; save() } }

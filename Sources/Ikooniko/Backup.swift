@@ -129,7 +129,7 @@ extension Studio {
         AppSettings.shared.change { now in
             var new = backup.settings
             // About this Mac, not about taste. Notifications need the permission of macOS here first.
-            (new.knowsBasics, new.notifies, new.developerMode, new.explainsPassword) = (now.knowsBasics, now.notifies, now.developerMode, now.explainsPassword)
+            (new.knowsBasics, new.notifies, new.developerMode, new.explainsPassword, new.screen) = (now.knowsBasics, now.notifies, now.developerMode, now.explainsPassword, now.screen)
             now = new
         }
         return draft(backup.icons)

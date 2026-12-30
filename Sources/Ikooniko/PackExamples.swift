@@ -19,12 +19,15 @@ import AppKit
     func get(_ source: OnlinePacks.Source) {
         guard busy == nil, pictures[source.id] == nil, NuvikoOnline.shared.isOnline else { return }
         busy = source.id
+        // Very slow internet: then the ones that are there by then, or none.
+        let end = Date().addingTimeInterval(30)
         Task {
             defer { busy = nil }
             let found = await Self.fetch(source) { name in
                 var request = URLRequest(url: Self.address(name, in: source), timeoutInterval: 20)
                 request.setValue("Ikooniko", forHTTPHeaderField: "User-Agent")
-                return try? await Download.file(request, most: Self.most)
+                let left = end.timeIntervalSinceNow
+                return left > 0 ? try? await Download.file(request, most: Self.most, seconds: left) : nil
             }
             // One that is missing is no problem.
             if found.count >= 3 { pictures[source.id] = found } else {
