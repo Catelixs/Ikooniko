@@ -131,7 +131,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             new.delegate = self
             new.appearance = settings.values.uiAppearance.appearance
             new.contentView = NSHostingView(rootView: MainView())
-            new.contentMinSize = NSSize(width: 1100, height: 680)
+            new.contentMinSize = MainView.smallest
             new.center()
             new.setFrameAutosaveName("Main")
             window = new
@@ -161,7 +161,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private func settle() {
         // What someone started goes on: a pack on its way, or pictures that are being read.
         guard window == nil, library.progress == nil, OnlinePacks.shared.busy == nil, !Studio.shared.isReading, Updates.shared.state != .installing, !settings.values.staysInMenuBar, settings.values.follows == .nothing else { return }
-        if !settings.values.reapplies || library.applied.isEmpty { NSApp.terminate(nil) }
+        if !settings.values.reapplies && settings.values.joins != .itself || library.applied.isEmpty { NSApp.terminate(nil) }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -349,6 +349,8 @@ enum Snapshots {
         func look(_ theme: UITheme, _ appearance: UIAppearance) { settings.change { $0.uiTheme = theme; $0.uiAppearance = appearance } }
         func pick(_ name: String) { if let target = studio.targets.first(where: { $0.name == name || $0.url.lastPathComponent == name }) { studio.choose(target) } }
         var steps: [(String, () -> Void)] = [
+            // IKOONIKO_SIZE: such as 820x600.
+            ("size", { if let size = ProcessInfo.processInfo.environment["IKOONIKO_SIZE"]?.split(separator: "x").compactMap({ Double($0) }), size.count == 2 { window.setContentSize(NSSize(width: size[0], height: size[1])) } }),
             ("tour", { look(.standard, .dark); Tour.shared.start() }),
             ("tour-parts", { Tour.shared.next() }),
             ("tour-side", { Tour.shared.next(); Tour.shared.next() }),
@@ -469,6 +471,17 @@ enum Snapshots {
                 for place in places { try? FileManager.default.createDirectory(at: place, withIntermediateDirectories: true) }
                 studio.drop(places); if let last = studio.folders.last(where: { $0.name == "School" }) { studio.choose(last) }
             }),
+            ("earlier", {
+                // A folder for test data: this one really gets a few icons.
+                let place = AppInfo.support.appendingPathComponent("Folders/Holiday", isDirectory: true)
+                try? FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+                studio.drop([place]); studio.page = .styles
+                guard let target = studio.selected.first else { return }
+                Task { @MainActor in for index in [2, 5, 13, 11] { await Library.shared.apply([(target, Looks.all[index].folder)]) } }
+            }),
+            ("joining", { studio.tab = .apps; let new: [Joining.App] = Array(studio.apps.filter { !$0.isProtected }.prefix(1).map { .init(target: $0, design: Looks.all[5].app) }); Task { @MainActor in Joining.shared.pretend(new) } }),
+            ("examples", { studio.tab = .themes; studio.search = "vinceliuice"; Task { @MainActor in PackExamples.shared.get(OnlinePacks.all[0]) } }),
+            ("examples-there", {}),
             ("guide", { Library.shared.byHand = []; GuideWindow.shared.open("paste") }),
             // Last: quitting has to work with this open.
             ("permission", { GuideWindow.shared.window?.close(); look(.standard, .dark); Library.shared.needsPermission = true })

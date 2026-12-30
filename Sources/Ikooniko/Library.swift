@@ -43,6 +43,7 @@ final class Library: ObservableObject {
         var styles: [SavedStyle] = []
         var packs: [Pack] = []
         var closed: [String] = []
+        var seen: [String] = []
 
         init() {}
         init(from decoder: Decoder) throws {
@@ -54,6 +55,7 @@ final class Library: ObservableObject {
             images = c.value(.images, images).filter(Images.isName)
             styles = c.value(.styles, [Lenient<SavedStyle>]()).compactMap(\.value)
             packs = c.value(.packs, [Lenient<Pack>]()).compactMap(\.value); closed = c.value(.closed, closed)
+            seen = c.value(.seen, seen)
         }
     }
 
@@ -77,6 +79,11 @@ final class Library: ObservableObject {
     @Published var byHand: [HandWork] = []
     /// Apps that macOS did not even let the administrator change; asking for a password again does not help.
     private(set) var closed: Set<String> = []
+    /// What things looked like before, to choose again. See Earlier.swift.
+    @Published private(set) var earlier = EarlierIcons()
+    private let earlierFile: URL
+    /// Apps that were there already, so a new one stands out. See Joining.swift.
+    private(set) var seen: Set<String> = []
     /// See Moved.swift.
     private(set) var notes: [String: Moved.Note] = [:]
     /// In a file of their own: they are large, and only change when something is added or moved.
@@ -104,6 +111,8 @@ final class Library: ObservableObject {
         file = folder.appendingPathComponent("library.json")
         journal = folder.appendingPathComponent("busy.json")
         notesFile = folder.appendingPathComponent("places.plist")
+        earlierFile = folder.appendingPathComponent("earlier.json")
+        earlier = EarlierIcons.read(earlierFile)
         // Without it, or with a damaged one, new notes are made of everything that is still in its place.
         // Five thousand places take a few megabytes; anything much larger is not ours.
         let size = (try? notesFile.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
@@ -112,6 +121,7 @@ final class Library: ObservableObject {
         if let document {
             (applied, folders, styles, packs) = (document.applied, document.folders, document.styles, document.packs)
             (apps, colours, images, closed) = (document.apps, document.colours, document.images, Set(document.closed))
+            seen = Set(document.seen)
         }
         isFirstStart = document == nil && !wasDamaged
         if wasDamaged {
@@ -153,6 +163,7 @@ final class Library: ObservableObject {
         var document = Document()
         (document.applied, document.folders, document.styles, document.packs) = (applied, folders, styles, packs)
         (document.apps, document.colours, document.images, document.closed) = (apps, colours, images, closed.sorted())
+        document.seen = seen.sorted()
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         do {
@@ -166,7 +177,7 @@ final class Library: ObservableObject {
     }
 
     /// Pictures that something still needs.
-    var usedImages: Set<String> { Set(images + (applied.values.map(\.design) + styles.map(\.design) + packs.flatMap(\.designs)).flatMap(\.images)) }
+    var usedImages: Set<String> { Set(images + (applied.values.map(\.design) + styles.map(\.design) + packs.flatMap(\.designs)).flatMap(\.images)).union(earlier.images) }
 
     // MARK: Lists
 
@@ -190,6 +201,7 @@ final class Library: ObservableObject {
             (folders, apps) = (places(folders), places(apps))
             closed = Set(closed.map { moved[$0] ?? $0 })
             waiting.removeAll { moved[$0.path] != nil }
+            if moved.keys.contains(where: { earlier.places[$0] != nil }) { earlier.move(moved); writeEarlier() }
             applied = changed
             if save() { IconFile.leave(known) }
         }
@@ -209,9 +221,18 @@ final class Library: ObservableObject {
         save()
     }
 
-    func removeFolder(_ path: String) { folders.removeAll { $0 == path }; save() }
+    private func writeEarlier() { earlier.trim(); earlier.write(earlierFile) }
+    func forgetEarlier(_ design: Design, for path: String) { earlier.remove(design, for: path); writeEarlier() }
+    /// These apps are not new any more.
+    func see(_ names: some Sequence<String>) {
+        let all = seen.union(names)
+        if all != seen { seen = all; save() }
+    }
+
+    func removeFolder(_ path: String) { folders.removeAll { $0 == path }; dropEarlier(path); save() }
+    private func dropEarlier(_ path: String) { if earlier.places[path] != nil { earlier.forget(path); writeEarlier() } }
     func addApp(_ path: String) { if !apps.contains(path) { apps.append(path); save() } }
-    func removeApp(_ path: String) { apps.removeAll { $0 == path }; save() }
+    func removeApp(_ path: String) { apps.removeAll { $0 == path }; dropEarlier(path); save() }
     func addColour(_ hex: String) { if !colours.contains(hex) { colours = Array((colours + [hex]).suffix(27)); save() } }
     func removeColour(_ hex: String) { colours.removeAll { $0 == hex }; save() }
     /// The last one used comes first.
@@ -307,6 +328,8 @@ final class Library: ObservableObject {
 
     /// Something has its new icon, or its original back.
     private func record(_ target: Target, _ design: Design?, quietly: Bool = false, isFollowing: Bool = false) {
+        // With the wallpaper it can change every day; those are not icons that someone chose.
+        earlier.add(isFollowing ? nil : applied[target.path]?.design, for: target.path, now: design)
         if let design { applied[target.path] = Applied(design: design, bundleID: target.bundleID, isFolder: target.isFolder) } else {
             applied[target.path] = nil
             IconFile.dropBackup(target.path)
@@ -329,6 +352,7 @@ final class Library: ObservableObject {
         byHand[index].isDone = true
         if Target.dock().contains(work.id) { suggestsDock = true }
         record(work.target, work.design)
+        writeEarlier()
         save()
         IconFile.announce()
     }
@@ -427,6 +451,7 @@ final class Library: ObservableObject {
         // The pictures in the window are still right, unless an update brought a new original.
         if hasNewOriginal { Pictures.forget() }
         malloc_zone_pressure_relief(nil, 0)
+        if !done.isEmpty { writeEarlier() }
         let isSaved = save()
         if isSaved { try? FileManager.default.removeItem(at: journal) }
         if !failed.isEmpty, !isFollowing {
@@ -547,9 +572,13 @@ final class Watcher {
 
     /// Waits until it has been quiet for a while: an update takes some time to be copied.
     func check(after seconds: Double) {
-        guard AppSettings.shared.values.reapplies, !Library.shared.applied.isEmpty else { return }
+        let values = AppSettings.shared.values
+        guard values.reapplies || values.joins == .itself, !Library.shared.applied.isEmpty else { return }
         pending?.cancel()
-        let work = DispatchWorkItem { Task { @MainActor in await Library.shared.reapply() } }
+        let work = DispatchWorkItem { Task { @MainActor in
+            if AppSettings.shared.values.reapplies { await Library.shared.reapply() }
+            await Joining.shared.check()
+        } }
         pending = work
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
     }

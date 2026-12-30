@@ -279,8 +279,9 @@ private struct StylesPage: View {
             Button { surprise(now) } label: { Label(L("Surprise me"), systemImage: "wand.and.stars").frame(maxWidth: .infinity) }
         }
         .controlSize(.large)
+        if !target.isCreator { EarlierPanel(target: target, studio: studio, library: library) { title, design, choose in tile(title, design, now, choose) } }
         if !backdrop.looks.isEmpty {
-            Heading(L("Goes with your wallpaper"))
+            Heading(title: L("Goes with your wallpaper")) { ScreenMenu() }
             if target.isCreator {
                 LazyVGrid(columns: columns, spacing: 10) { ForEach(backdrop.looks) { look in tile(L(look.name), design(look, now), now) { use(look) } } }
             } else {
@@ -298,7 +299,7 @@ private struct StylesPage: View {
                 }
             }
         } else if backdrop.needsQuestion {
-            Heading(L("Goes with your wallpaper"))
+            Heading(title: L("Goes with your wallpaper")) { ScreenMenu() }
             Panel {
                 Note(L("Your wallpaper is in a folder that macOS protects. Then macOS first asks whether Ikooniko may look."))
                 Button { backdrop.ask() } label: { Label(L("Find match"), systemImage: "sparkle.magnifyingglass") }

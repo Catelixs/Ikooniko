@@ -65,6 +65,7 @@ Druk op **⌘F**. Bij **Instellingen** en **App-stijl** zoek je in alle instelli
 
 - **Andere achtergrond?** Als je Ikooniko opent, vraagt het onderin of je opnieuw wilt matchen.
 - **Zelf een kleur gekozen?** Dan blijft die staan.
+- **Meer dan één scherm?** Naast **Past bij je achtergrond** kies je welk scherm telt.
 
 <a id="layers"></a>
 ## Een foto over de hele map, en meer dingen op één icoon
@@ -107,7 +108,17 @@ Ga naar Instellingen → **Iconen die vanzelf veranderen**.
 3. Geen enkel pakket heeft elke app. Ikooniko vraagt of het van de andere apps zelf een passende versie mag maken, met hun eigen icoon. Je kunt ze ook laten zoals ze zijn, of bij **Instellingen** één keer kiezen wat er altijd gebeurt.
 4. Tevreden? Klik op **Pas alles toe**.
 
-Het pakket komt in één keer van GitHub, dus niemand ziet welke apps je hebt. De pakketten zijn gemaakt door anderen, met de licentie GPL-3.0; de logo's zijn van de makers van de apps. Een nieuwe app erbij? Klik nog eens op **Probeer eerst** en hij doet mee.
+Het pakket komt in één keer van GitHub, dus niemand ziet welke apps je hebt. De pakketten zijn gemaakt door anderen, met de licentie GPL-3.0; de logo's zijn van de makers van de apps.
+
+Eerst zien hoe een pakket eruitziet? Klik op **Voorbeelden**. Ikooniko haalt dan acht kleine plaatjes op van GitHub, voor iedereen dezelfde.
+
+<a id="newapps"></a>
+## Een nieuwe app die meedoet met je thema
+
+Heb je een app geïnstalleerd nadat je een thema koos? Als je Ikooniko opent, vraagt het onderin of die app dezelfde stijl krijgt. Klik op **Laat zien** en dan op **Pas toe**.
+
+- **Vanzelf:** ga naar Instellingen → **Nieuwe apps, als je een thema gebruikt** en kies **Doen vanzelf mee**.
+- **Wacht altijd op jou:** een app waar je wachtwoord voor nodig is.
 
 <a id="mytheme"></a>
 ## Een eigen thema
@@ -145,4 +156,5 @@ Een update van een app zet het eigen icoon terug. Ikooniko zet dat van jou er we
 ## Alles terug zoals het was
 
 - **Eén icoon:** kies de app of map en klik op **Origineel**.
+- **Een eerder icoon van jezelf:** kies het bij **Stijlen** → **Eerder gebruikt** en klik op **Pas toe**. Van elke app en map blijven de laatste vijf bewaard.
 - **Alles:** ga naar Instellingen → **Zet alles terug…**. Je stijlen en thema's blijven bewaard.

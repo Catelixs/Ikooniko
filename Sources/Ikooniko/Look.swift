@@ -162,6 +162,10 @@ struct Preferences: Codable, Equatable {
     var darkPack = "ikooniko.night"
     /// Apps that a theme has no icon for.
     var fills = Filling.ask
+    /// Whether apps that are new here get the theme of the others.
+    var joins = Joining.Way.ask
+    /// The screen whose wallpaper counts for Match wallpaper. Empty: the one with the menu bar.
+    var screen = ""
     /// A message of macOS when icons were put back, or wait for a password.
     var notifies = false
     /// Tells what the password is for, before macOS asks for it.
@@ -179,6 +183,7 @@ struct Preferences: Codable, Equatable {
         staysInMenuBar = c.value(.staysInMenuBar, staysInMenuBar); reapplies = c.value(.reapplies, reapplies)
         notifies = c.value(.notifies, notifies); explainsPassword = c.value(.explainsPassword, explainsPassword); developerMode = c.value(.developerMode, developerMode)
         follows = c.value(.follows, follows); lightPack = c.value(.lightPack, lightPack).cut(100); darkPack = c.value(.darkPack, darkPack).cut(100); fills = c.value(.fills, fills)
+        joins = c.value(.joins, joins); screen = c.value(.screen, screen).cut(100)
     }
 }
 

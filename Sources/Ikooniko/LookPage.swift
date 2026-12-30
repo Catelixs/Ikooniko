@@ -34,7 +34,7 @@ struct LookPage: View {
                 VStack(spacing: 14) { themes }.frame(maxWidth: .infinity)
                 VStack(spacing: 14) { own }.frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 24).padding(.bottom, 6).frame(maxWidth: 1100).frame(maxWidth: .infinity)
+            .pageEdges().padding(.bottom, 6).frame(maxWidth: 1100).frame(maxWidth: .infinity)
         }
     }
 

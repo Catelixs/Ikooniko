@@ -10,19 +10,23 @@ struct MainView: View {
     @ObservedObject private var tour = Tour.shared
     @Environment(\.colorScheme) private var colorScheme
     @ObservedObject private var backdrop = Backdrop.shared
+    @ObservedObject private var joining = Joining.shared
     @Local private var isTargeted = false
+    @Local private var isNarrow = false
+    /// Two apps fit next to each other on most screens.
+    static let smallest = NSSize(width: 820, height: 600), roomy = 1060.0
 
     var body: some View {
         let style = Style(settings.values, dark: colorScheme == .dark, mood: backdrop.mood)
         HStack(spacing: 0) {
-            Sidebar(studio: studio, settings: settings).frame(width: 200).tourSpot(.parts)
+            Sidebar(studio: studio, settings: settings).frame(width: isNarrow ? 76 : 200).tourSpot(.parts)
             Rectangle().fill(Color(nsColor: style.border)).frame(width: 1)
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(studio.tab.title).font(.system(size: 20, weight: .bold)).accessibilityAddTraits(.isHeader)
                     if !studio.tab.about.isEmpty { Text(studio.tab.about).font(.system(size: 12)).foregroundColor(.secondary) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).frame(height: 64)
+                .frame(maxWidth: .infinity, alignment: .leading).pageEdges().frame(height: 64)
                 Group {
                     switch studio.tab {
                     case .apps: IconsPage(isFolders: false, studio: studio, library: library)
@@ -38,7 +42,7 @@ struct MainView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity).tourSpot(.page)
-                footer(style).padding(.horizontal, 24).frame(height: 56)
+                footer(style).pageEdges().frame(height: 56)
             }
         }
         .overlay { if isTargeted { style.shape().strokeBorder(style.accentColor, lineWidth: 3).padding(6).allowsHitTesting(false) } }
@@ -52,7 +56,9 @@ struct MainView: View {
         } }
         .accessibilityHidden(tour.step != nil)
         .overlayPreferenceValue(TourSpots.self) { TourView(spots: $0) }
-        .frame(minWidth: 1100, minHeight: 680)
+        .frame(minWidth: Self.smallest.width, minHeight: Self.smallest.height)
+        .onGeometryChange(for: Bool.self) { $0.size.width < Self.roomy } action: { isNarrow = $0 }
+        .environment(\.isNarrow, isNarrow)
         .background(ThemeBackground(style: style))
         .environment(\.style, style)
         .tint(style.accentColor)
@@ -87,6 +93,10 @@ struct MainView: View {
                 Text(L("Done! Does the Dock still show the old icon?"))
                 Button(L("Restart the Dock")) { Library.restartDock() }.controlSize(.small)
                 Button(L("Not needed")) { library.suggestsDock = false }.controlSize(.small)
+            } else if !joining.waiting.isEmpty {
+                Text(joining.waiting.count == 1 ? L("New: %@. Same style as your other apps?", joining.waiting[0].target.name) : L("New apps: %d. Same style as your other apps?", joining.waiting.count)).lineLimit(1)
+                Button(L("Show it")) { joining.join() }.controlSize(.small)
+                Button(L("Not needed")) { joining.dismiss() }.controlSize(.small)
             } else if let count = rematch {
                 Text(L("You have another wallpaper. Icons that can match it: %d", count))
                 Button(L("Match again")) { studio.matchAgain() }.controlSize(.small)
@@ -118,29 +128,32 @@ private struct Sidebar: View {
     @ObservedObject var studio: Studio
     @ObservedObject var settings: AppSettings
     @Environment(\.style) private var style
+    @Environment(\.isNarrow) private var isNarrow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 7) {
+            if isNarrow { Color.clear.frame(height: 56) } else { HStack(spacing: 7) {
                 Text(AppInfo.name).font(.system(size: 15, weight: .bold))
                 Text("Beta").font(.system(size: 10, weight: .semibold)).padding(.horizontal, 5).padding(.vertical, 2)
                     .background(RoundedRectangle(cornerRadius: 5).fill(style.accentColor.opacity(0.28)))
             }
-            .padding(.horizontal, 10).padding(.top, 48).padding(.bottom, 14)
+            .padding(.horizontal, 10).padding(.top, 48).padding(.bottom, 14) }
             ForEach(Tab.forEveryone, id: \.self) { item($0) }
             if settings.values.developerMode {
-                Text(L("Developer").uppercased()).font(.system(size: 10, weight: .semibold)).foregroundColor(.orange)
-                    .padding(.horizontal, 10).padding(.top, 18).padding(.bottom, 4)
+                if isNarrow { Divider().padding(.vertical, 8) } else { Text(L("Developer").uppercased()).font(.system(size: 10, weight: .semibold)).foregroundColor(.orange)
+                    .padding(.horizontal, 10).padding(.top, 18).padding(.bottom, 4) }
                 ForEach(Tab.forDevelopers, id: \.self) { item($0) }
             }
             Spacer()
             row(NuvikoFamily.nuvikoPlace == nil ? L("More apps…") : L("Open Nuviko"), "square.stack.3d.up", isOn: false, count: 0) { NuvikoFamily.openNuviko() }
             // On one line when that fits. A link ignores lineLimit, and wide letters need two.
-            ViewThatFits(in: .horizontal) {
-                CoffeeNote(dutch: NuvikoFamily.isDutch).fixedSize()
-                CoffeeNote(dutch: NuvikoFamily.isDutch)
+            if !isNarrow {
+                ViewThatFits(in: .horizontal) {
+                    CoffeeNote(dutch: NuvikoFamily.isDutch).fixedSize()
+                    CoffeeNote(dutch: NuvikoFamily.isDutch)
+                }
+                .font(.system(size: 11)).padding(.leading, 10).padding(.trailing, -6)
             }
-            .font(.system(size: 11)).padding(.leading, 10).padding(.trailing, -6)
         }
         .padding(.horizontal, 10).padding(.bottom, 14)
         .background(Color(nsColor: style.box).opacity(0.6))
@@ -156,18 +169,21 @@ private struct Sidebar: View {
         Button(action: action) {
             HStack(spacing: 9) {
                 Image(systemName: symbol).font(.system(size: 13, weight: .medium)).frame(width: 18)
-                Text(title).font(.system(size: 13, weight: isOn ? .semibold : .regular)).lineLimit(1)
-                Spacer(minLength: 0)
-                if count > 0 {
+                if !isNarrow {
+                    Text(title).font(.system(size: 13, weight: isOn ? .semibold : .regular)).lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                if count > 0, !isNarrow {
                     Text("\(count)").font(.system(size: 11, weight: .bold)).foregroundColor(.white).padding(.horizontal, 6).padding(.vertical, 1)
                         .background(Capsule().fill(Color.orange)).accessibilityLabel(L("%d changes are not on your Mac yet", count))
                 }
             }
-            .padding(.horizontal, 10).frame(height: 30)
+            .padding(.horizontal, isNarrow ? 0 : 10).frame(maxWidth: isNarrow ? .infinity : nil).frame(height: 30)
+            .overlay(alignment: .topTrailing) { if count > 0, isNarrow { Circle().fill(Color.orange).frame(width: 8, height: 8).padding(5).accessibilityLabel(L("%d changes are not on your Mac yet", count)) } }
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(isOn ? style.accentColor.opacity(0.25) : .clear))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).help(isNarrow ? title : "").accessibilityLabel(count > 0 ? title + ", " + L("%d changes are not on your Mac yet", count) : title)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
@@ -308,6 +324,8 @@ struct SettingsPage: View {
                         if lost > 0 { Button(L("Put back…")) { Task { @MainActor in await library.reapply(quietly: false); look() } }.disabled(studio.isBusy) } else if count > 0 { Button(L("Check now")) { look() } }
                     }
                     MenuRow(L("Apps that a theme has no icon for"), Binding(get: { settings.values.fills }, set: { new in settings.change { $0.fills = new } }), Filling.allCases.map { ($0, $0.title) })
+                    MenuRow(L("New apps, when you use a theme"), Binding(get: { settings.values.joins }, set: { new in settings.change { $0.joins = new } }), Joining.Way.allCases.map { ($0, $0.title) })
+                    Note(L("A new app can get the same style as your other apps. Apps that need your password always wait for you."))
                     SwitchRow(L("Put icons back after updates"), Binding(get: { settings.values.reapplies }, set: { on in settings.change { $0.reapplies = on } }))
                     Note(L("An update of an app brings its own icon back. Ikooniko notices this and puts yours back. For that it keeps running out of sight when you close the window; Quit Ikooniko stops it."))
                     Row(L("You still see an old icon")) { Button(L("Restart the Dock")) { Library.restartDock() } }
@@ -342,7 +360,7 @@ struct SettingsPage: View {
                     }
                 }
                 SettingsGroup(L("Privacy")) {
-                    Note(L("No account, no ads, no tracking. Your images and settings stay on this Mac. Ikooniko only goes online to look for a new version, which you can turn off below, and to get an icon pack when you ask for one."))
+                    Note(L("No account, no ads, no tracking. Your images and settings stay on this Mac. Ikooniko only goes online to look for a new version, which you can turn off below, and to get an icon pack, or examples of it, when you ask for one."))
                     Row(L("Your images and settings")) { Button(L("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([AppInfo.support]) } }
                 }
                 SettingsGroup(L("About")) {

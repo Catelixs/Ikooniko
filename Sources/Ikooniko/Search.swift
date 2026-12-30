@@ -48,6 +48,7 @@ struct Setting: Identifiable {
         .init(tab: .settings, group: "General", title: "Notifications", words: "alerts messages sound berichten meldingen seintje waarschuwing"),
         .init(tab: .settings, group: "Your icons", title: "All icons are in place: %d", row: "Your icons", words: "lost gone missing check put back kwijt weg verdwenen controleren terugzetten"),
         .init(tab: .settings, group: "Your icons", title: "Apps that a theme has no icon for", words: "missing pack matching fill ontbreken pakket bijpassend aanvullen"),
+        .init(tab: .settings, group: "Your icons", title: "New apps, when you use a theme", words: "installed install join automatic style geïnstalleerd nieuwe meedoen automatisch stijl vanzelf"),
         .init(tab: .settings, group: "Your icons", title: "Put icons back after updates", words: "reapply automatic again restore automatisch opnieuw herstellen bijwerken"),
         .init(tab: .settings, group: "Your icons", title: "You still see an old icon", words: "restart dock refresh cache wrong herstart vernieuwen verkeerd"),
         .init(tab: .settings, group: "Your icons", title: "Changing apps is not allowed", words: "permission access app management system settings privacy toestemming toegang rechten appbeheer systeeminstellingen"),

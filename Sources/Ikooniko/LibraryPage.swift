@@ -89,7 +89,7 @@ struct LibraryPage: View {
             }
             if let item = library.styles.first(where: { $0.id == studio.libraryChoice }) { LibraryDetail(item: item, studio: studio, library: library).id(item.id).frame(width: 280) }
         }
-        .padding(.horizontal, 24)
+        .pageEdges()
         .onAppear { if !library.styles.contains(where: { $0.id == studio.libraryChoice }) { studio.libraryChoice = library.styles.first?.id } }
         // A category can go when its last icon leaves it.
         .onReceive(library.$styles) { all in if let category, !all.contains(where: { $0.category == category }) { self.category = nil } }

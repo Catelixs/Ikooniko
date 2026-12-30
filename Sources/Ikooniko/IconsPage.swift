@@ -15,15 +15,21 @@ struct IconsPage: View {
             }
             DesignPanel(studio: studio, library: library).frame(width: 320).tourSpot(.side)
         }
-        .padding(.horizontal, 24)
+        .pageEdges()
     }
 
-    private var filter: some View {
+    /// In a small window the words go, not the buttons.
+    private var filter: some View { ViewThatFits(in: .horizontal) { filter(isShort: false); filter(isShort: true) } }
+
+    private func filter(isShort: Bool) -> some View {
         HStack(spacing: 6) {
-            SearchField(text: $studio.query).frame(minWidth: 90, maxWidth: 210)
-            ForEach(isFolders ? [.all, .changed] : Studio.Filter.allCases, id: \.self) { item in Chip(title: item.title, icon: item.icon, isOn: studio.filter == item || isFolders && item == .all && studio.filter == .dock) { studio.filter = item } }
+            SearchField(text: $studio.query).frame(minWidth: 90, idealWidth: 90, maxWidth: 210)
+            ForEach(isFolders ? [.all, .changed] : Studio.Filter.allCases, id: \.self) { item in Chip(title: item.title, icon: item.icon, isOn: studio.filter == item || isFolders && item == .all && studio.filter == .dock, isShort: isShort) { studio.filter = item } }
             Spacer(minLength: 0)
-            Button { studio.askTargets() } label: { Label(isFolders ? L("Add folders") : L("Add apps"), systemImage: "plus") }.controlSize(.large).fixedSize()
+            Button { studio.askTargets() } label: { let title = isFolders ? L("Add folders") : L("Add apps")
+                if isShort { Image(systemName: "plus").accessibilityLabel(title) } else { Label(title, systemImage: "plus") }
+            }
+            .controlSize(.large).fixedSize().help(isShort ? isFolders ? L("Add folders") : L("Add apps") : "")
         }
         .frame(height: 30)
     }
@@ -110,6 +116,7 @@ private struct TargetMenu: View {
     var body: some View {
         if studio.drafts[target.path] != nil { Button(L("Apply")) { studio.apply([target]) } }
         if library.applied[target.path] != nil { Button(L("Restore original")) { studio.restore([target]) } }
+        if !target.isProtected, !studio.earlier(target).isEmpty { Button(L("Previous icon")) { studio.choose(target); studio.goBack([target]) } }
         if studio.design(for: target) != .standard(isFolder: target.isFolder) { Button(L("Keep in your library")) { studio.libraryChoice = library.addStyle(target.name, studio.design(for: target)) } }
         if !target.isProtected {
             Button(L("Copy style")) { studio.copyStyle(target) }

@@ -217,6 +217,7 @@ final class Studio: ObservableObject {
                 if self.chosenApps.isEmpty, let first = self.dock.lazy.compactMap({ path in apps.first { $0.path == path && !$0.isProtected } }).first ?? apps.first(where: { !$0.isProtected }) { self.chosenApps = [first.path] }
                 if self.chosenFolders.isEmpty, let first = self.folders.first(where: { !$0.isProtected }) ?? self.folders.first { self.chosenFolders = [first.path] }
                 if let next = self.whenListed { self.whenListed = nil; next() }
+                Task { @MainActor in await Joining.shared.look(apps) }
                 if self.refreshesAgain { self.refreshesAgain = false; self.refresh() }
             }
         }

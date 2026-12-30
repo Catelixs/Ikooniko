@@ -1,5 +1,5 @@
-import AppKit
 import AVFoundation
+import SwiftUI
 import UniformTypeIdentifiers
 
 /// What Ikooniko reads from the settings of Velieko, the wallpaper app of the family. It never writes there.
@@ -54,6 +54,9 @@ final class Backdrop: ObservableObject {
     @Published private(set) var looks: [Look] = []
     @Published private(set) var packs: [Pack] = []
     private(set) var palette: Palette?
+    /// To choose from when there is more than one.
+    @Published private(set) var screens: [Screen] = []
+    struct Screen: Equatable { let id, name: String }
     /// The wallpaper is in a folder that macOS asks about first.
     @Published private(set) var needsQuestion = false
     /// Someone does not want to hear about this wallpaper again.
@@ -72,6 +75,8 @@ final class Backdrop: ObservableObject {
 
     /// Costs nothing when the wallpaper is still the same.
     func refresh() {
+        let list = Self.listed(NSScreen.screens.map { (Self.key($0), $0.localizedName) })
+        if screens != list { screens = list }
         let found = Self.source(), isClosed = !mayAsk && found.map(Self.asksPermission) == true
         if needsQuestion != isClosed { needsQuestion = isClosed }
         guard let source = found, !isClosed else { (known, palette) = (nil, nil); if mood != nil || !looks.isEmpty { (mood, looks, packs) = (nil, [], []) }; return }
@@ -96,7 +101,9 @@ final class Backdrop: ObservableObject {
         #if DEBUG
         if AppInfo.isTest { return ProcessInfo.processInfo.environment["IKOONIKO_WALLPAPER"].map { .picture(URL(fileURLWithPath: $0)) } }
         #endif
-        guard let screen = NSScreen.screens.first else { return nil }
+        let all = NSScreen.screens, wanted = AppSettings.shared.values.screen
+        // One that is not connected now: the first one, until it is back.
+        guard let screen = all.first(where: { !wanted.isEmpty && key($0) == wanted }) ?? all.first else { return nil }
         return Velieko.current().flatMap { $0.settings.source(for: key(screen), resources: $0.resources) } ?? NSWorkspace.shared.desktopImageURL(for: screen).map(Source.picture)
     }
 
@@ -105,6 +112,14 @@ final class Backdrop: ObservableObject {
         switch source {
         case .picture(let url), .video(let url, _): return ["Desktop", "Documents", "Downloads"].contains { url.path.hasPrefix(NSHomeDirectory() + "/\($0)/") }
         case .colours: return false
+        }
+    }
+
+    /// Two screens of the same kind have the same name.
+    static func listed(_ screens: [(id: String, name: String)]) -> [Screen] {
+        screens.enumerated().map { index, screen in
+            let same = screens.filter { $0.name == screen.name }.count
+            return Screen(id: screen.id, name: same > 1 ? "\(screen.name) (\(screens[...index].filter { $0.name == screen.name }.count))" : screen.name)
         }
     }
 
@@ -233,5 +248,22 @@ final class Backdrop: ObservableObject {
     func isOutdated(_ design: Design, isFolder: Bool) -> Bool {
         guard let palette, let index = Self.ids.firstIndex(of: design.match) else { return false }
         return !palette.tones.indices.contains { Self.looks(palette, tone: $0)[index].design(isFolder: isFolder).hasColours(of: design) }
+    }
+}
+
+/// Which screen counts for the wallpaper. Only there with more than one.
+struct ScreenMenu: View {
+    @ObservedObject private var backdrop = Backdrop.shared
+    @ObservedObject private var settings = AppSettings.shared
+
+    var body: some View {
+        if backdrop.screens.count > 1 {
+            let now = backdrop.screens.contains { $0.id == settings.values.screen } ? settings.values.screen : backdrop.screens[0].id
+            Picker(L("Screen"), selection: Binding(get: { now }, set: { new in settings.change { $0.screen = new }; backdrop.refresh() })) {
+                ForEach(backdrop.screens, id: \.id) { Text($0.name).tag($0.id) }
+            }
+            .labelsHidden().controlSize(.small).fixedSize().frame(maxWidth: 170, alignment: .trailing).clipped()
+            .help(L("Each screen can have its own wallpaper. Choose which one counts."))
+        }
     }
 }

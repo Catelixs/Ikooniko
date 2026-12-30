@@ -180,24 +180,42 @@ struct Note: View {
     var body: some View { Text(text).font(.system(size: 12)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true) }
 }
 
+private struct NarrowKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// The window is small: less space around things, and pictures without words where that is clear enough.
+    var isNarrow: Bool {
+        get { self[NarrowKey.self] }
+        set { self[NarrowKey.self] = newValue }
+    }
+}
+
+private struct PageEdges: ViewModifier {
+    @Environment(\.isNarrow) private var isNarrow
+    func body(content: Content) -> some View { content.padding(.horizontal, isNarrow ? 14 : 24) }
+}
+extension View {
+    func pageEdges() -> some View { modifier(PageEdges()) }
+}
+
 /// A choice in a row above a list.
 struct Chip: View {
     let title: String
     let icon: String
     let isOn: Bool
+    var isShort = false
     let choose: () -> Void
     @Environment(\.style) private var style
 
     var body: some View {
         Button(action: choose) {
-            HStack(spacing: 5) { Image(systemName: icon).font(.system(size: 11)); Text(title).font(.system(size: 12, weight: isOn ? .semibold : .regular)) }
+            HStack(spacing: 5) { Image(systemName: icon).font(.system(size: 11)); if !isShort { Text(title).font(.system(size: 12, weight: isOn ? .semibold : .regular)) } }
                 .padding(.horizontal, 11).frame(height: 30).fixedSize()
                 .foregroundColor(isOn ? style.onAccent : .primary)
                 .background(Capsule().fill(isOn ? style.accentColor : Color(nsColor: style.box)))
                 .overlay(Capsule().strokeBorder(Color(nsColor: style.border), lineWidth: isOn ? 0 : 1))
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain).accessibilityAddTraits(isOn ? .isSelected : [])
+        .buttonStyle(.plain).help(isShort ? title : "").accessibilityLabel(title).accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

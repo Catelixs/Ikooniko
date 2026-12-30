@@ -65,6 +65,7 @@ Press **⌘F**. In **Settings** and **App style** you search all settings, also 
 
 - **Another wallpaper?** When you open Ikooniko, it asks at the bottom whether you want to match again.
 - **Chose a colour yourself?** Then it stays.
+- **More than one screen?** Next to **Goes with your wallpaper** you choose which screen counts.
 
 <a id="layers"></a>
 ## A photo over the whole folder, and more things on one icon
@@ -107,7 +108,17 @@ Go to Settings → **Icons that change by themselves**.
 3. No pack has every app. Ikooniko asks whether it may make a matching version of the others, from their own icon. You can also leave them as they are, or make your choice the usual one in **Settings**.
 4. Happy with it? Click **Apply all**.
 
-The pack comes from GitHub in one piece, so nobody sees which apps you have. The packs are made by others under the GPL-3.0 licence; the logos belong to the makers of the apps. Did you install a new app? Click **Try it first** again and it joins in.
+The pack comes from GitHub in one piece, so nobody sees which apps you have. The packs are made by others under the GPL-3.0 licence; the logos belong to the makers of the apps.
+
+Want to see what a pack looks like first? Click **Examples**. Ikooniko then gets eight small pictures from GitHub, the same ones for everybody.
+
+<a id="newapps"></a>
+## A new app that joins your theme
+
+Did you install an app after choosing a theme? When you open Ikooniko, it asks at the bottom whether the app gets the same style. Click **Show it** and then **Apply**.
+
+- **By itself:** go to Settings → **New apps, when you use a theme** and choose **Join by themselves**.
+- **Always waits for you:** an app that needs your password.
 
 <a id="mytheme"></a>
 ## A theme of your own
@@ -145,4 +156,5 @@ An update of an app brings its own icon back. Ikooniko puts yours back. When tha
 ## Everything back to how it was
 
 - **One icon:** choose the app or folder and click **Original**.
+- **An earlier icon of your own:** choose it under **Styles** → **Used before** and click **Apply**. The last five of every app and folder are kept.
 - **Everything:** go to Settings → **Restore everything…**. Your styles and themes stay.

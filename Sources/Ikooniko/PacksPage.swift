@@ -18,7 +18,7 @@ struct PacksPage: View {
             }
             side.frame(width: 300)
         }
-        .padding(.horizontal, 24)
+        .pageEdges()
         .onAppear { if chosen == nil { studio.packID = (library.packs.first ?? Looks.packs[0]).id } }
         .sheet(isPresented: $isMaking) { MakePack(studio: studio, library: library) }
         // The panel on the right is about something that was found.
@@ -67,7 +67,7 @@ struct PacksPage: View {
                 ForEach(library.packs) { card($0) }
             }
             if !backdrop.packs.isEmpty {
-                Heading(L("Goes with your wallpaper")).padding(.top, 6)
+                Heading(title: L("Goes with your wallpaper")) { ScreenMenu() }.padding(.top, 6)
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 14) { ForEach(backdrop.packs) { card($0) } }
             }
             OnlineSection(studio: studio, library: library).padding(.top, 6)
@@ -148,6 +148,7 @@ private struct OnlineSection: View {
     @ObservedObject var library: Library
     var sources = OnlinePacks.all
     @ObservedObject private var online = OnlinePacks.shared
+    @ObservedObject private var examples = PackExamples.shared
     @ObservedObject private var network = NuvikoOnline.shared
 
     /// A licence in plain words. Empty for one that Ikooniko does not know.
@@ -162,28 +163,50 @@ private struct OnlineSection: View {
             OfflineNotice(.other(en: "Getting an icon pack works again once you are online.", nl: "Een icoonpakket ophalen lukt weer zodra je online bent."), dutch: NuvikoFamily.isDutch)
             ForEach(sources) { source in
                 Panel {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(source.name).font(.system(size: 13, weight: .semibold))
-                            Note(L(source.about))
-                            Text(L("By %@", source.author) + " · " + L("Free to use and share") + " · \(source.megabytes) MB").font(.system(size: 11)).foregroundColor(.secondary)
-                                .help(Self.meaning(source.license))
-                        }
-                        Spacer(minLength: 8)
-                        if online.busy != source.id { Link(L("Examples"), destination: source.page).font(.system(size: 12)).help(source.page.absoluteString) }
-                        if online.busy == source.id {
-                            if let part = online.part {
-                                ProgressView(value: part).frame(width: 90)
-                                Button(L("Cancel")) { online.cancel() }
-                            } else { ProgressView().controlSize(.small); Text(L("Unpacking…")).foregroundColor(.secondary) }
-                        } else if library.packs.contains(where: { $0.id == source.id }) {
-                            Button { studio.packID = source.id } label: { Label(L("Show"), systemImage: "checkmark") }
-                        } else {
-                            Button { online.get(source) } label: { Label(L("Download"), systemImage: "arrow.down.circle") }.disabled(online.busy != nil || !network.isOnline)
-                        }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) { about(source); Spacer(minLength: 8); buttons(source) }
+                        VStack(alignment: .leading, spacing: 8) { about(source); HStack(spacing: 12) { buttons(source) } }
                     }
+                    examples(source)
                 }
             }
+        }
+    }
+
+    private func about(_ source: OnlinePacks.Source) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(source.name).font(.system(size: 13, weight: .semibold))
+            Note(L(source.about))
+            Text(L("By %@", source.author) + " · " + L("Free to use and share") + " · \(source.megabytes) MB").font(.system(size: 11)).foregroundColor(.secondary)
+                .help(Self.meaning(source.license))
+            Link(L("The page of the maker"), destination: source.page).font(.system(size: 11)).help(source.page.absoluteString)
+        }
+        .frame(minWidth: 200, alignment: .leading)
+    }
+
+    @ViewBuilder private func buttons(_ source: OnlinePacks.Source) -> some View {
+        if online.busy == source.id {
+            if let part = online.part {
+                ProgressView(value: part).frame(width: 90)
+                Button(L("Cancel")) { online.cancel() }
+            } else { ProgressView().controlSize(.small); Text(L("Unpacking…")).foregroundColor(.secondary) }
+        } else {
+            if library.packs.contains(where: { $0.id == source.id }) {
+                Button { studio.packID = source.id } label: { Label(L("Show"), systemImage: "checkmark") }.fixedSize()
+            } else {
+                if examples.pictures[source.id] == nil {
+                    Button { examples.get(source) } label: { Text(L("Examples")) }.disabled(examples.busy != nil || !network.isOnline).fixedSize()
+                        .help(L("Gets a few small pictures from GitHub, the same ones for everybody."))
+                }
+                Button { online.get(source) } label: { Label(L("Download"), systemImage: "arrow.down.circle") }.disabled(online.busy != nil || !network.isOnline).fixedSize()
+            }
+        }
+    }
+
+    @ViewBuilder private func examples(_ source: OnlinePacks.Source) -> some View {
+        if examples.busy == source.id { ProgressView().controlSize(.small).frame(height: 40) } else if let pictures = examples.pictures[source.id], !library.packs.contains(where: { $0.id == source.id }) {
+            HStack(spacing: 8) { ForEach(pictures.indices, id: \.self) { Image(nsImage: pictures[$0]).resizable().interpolation(.high).scaledToFit().frame(maxWidth: 40, maxHeight: 40) } }
+                .accessibilityElement().accessibilityLabel(L("Examples") + ": " + source.name)
         }
     }
 }

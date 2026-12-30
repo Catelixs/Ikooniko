@@ -27,26 +27,16 @@ struct CreatorPage: View {
                 .controlSize(.large)
                 Canvas(design: design, studio: studio)
                 Panel {
-                    HStack(alignment: .bottom, spacing: 18) {
-                        ForEach([64.0, 48, 32, 16], id: \.self) { side in
-                            VStack(spacing: 4) {
-                                Image(nsImage: Pictures.icon(design, for: .creator, points: side)).resizable().frame(width: side, height: side)
-                                Text("\(Int(side))").font(.system(size: 11)).foregroundColor(.secondary).monospacedDigit()
-                            }
-                        }
-                        Spacer()
-                        VStack(spacing: 8) {
-                            Button { studio.placing = design } label: { Label(L("Use on…"), systemImage: "arrow.right.circle").frame(maxWidth: .infinity) }
-                            ExportMenu { studio.export(design, for: .creator, named: saved?.name ?? L("New icon"), as: $0) }
-                        }
-                        .controlSize(.large).frame(width: 170)
+                    ViewThatFits(in: .horizontal) {
+                        sizes([64, 48, 32, 16], design)
+                        sizes([64, 32, 16], design)
                     }
                 }
                 .padding(.bottom, 4)
             }
             DesignPanel(studio: studio, library: library).frame(width: 320)
         }
-        .padding(.horizontal, 24)
+        .pageEdges()
         .sheet(isPresented: $isNaming) {
             VStack(alignment: .leading, spacing: 14) {
                 Text(L("Keep in your library")).font(.system(size: 18, weight: .bold))
@@ -63,6 +53,23 @@ struct CreatorPage: View {
             Button(L("Start again")) { studio.create() }
             Button(L("Cancel"), role: .cancel) {}
         } message: { Text(L("This one is not in your library yet. With Undo you can still get it back.")) }
+    }
+
+    private func sizes(_ all: [Double], _ design: Design) -> some View {
+        HStack(alignment: .bottom, spacing: 18) {
+            ForEach(all, id: \.self) { side in
+                VStack(spacing: 4) {
+                    Image(nsImage: Pictures.icon(design, for: .creator, points: side)).resizable().frame(width: side, height: side)
+                    Text("\(Int(side))").font(.system(size: 11)).foregroundColor(.secondary).monospacedDigit()
+                }
+            }
+            Spacer(minLength: 0)
+            VStack(spacing: 8) {
+                Button { studio.placing = design } label: { Label(L("Use on…"), systemImage: "arrow.right.circle").frame(maxWidth: .infinity) }
+                ExportMenu { studio.export(design, for: .creator, named: saved?.name ?? L("New icon"), as: $0) }
+            }
+            .controlSize(.large).frame(width: 170)
+        }
     }
 
     private func ask() { name = ""; isNaming = true }

@@ -64,7 +64,7 @@ struct InspectorPage: View {
                 } else { Text(L("Choose an app or folder")).foregroundColor(.secondary).frame(maxWidth: .infinity).padding(.top, 90) }
             }
         }
-        .padding(.horizontal, 24)
+        .pageEdges()
         .onAppear { if chosen == nil { chosen = studio.apps.first { !$0.isProtected }?.path } }
         .onChange(of: chosen) { _, path in
             facts = path.flatMap(studio.target).map(Inspector.facts) ?? []
@@ -128,7 +128,7 @@ struct HistoryPage: View {
                 }
             }
         }
-        .padding(.horizontal, 24)
+        .pageEdges()
     }
 }
 
