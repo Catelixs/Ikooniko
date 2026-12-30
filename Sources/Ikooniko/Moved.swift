@@ -149,6 +149,8 @@ extension Studio {
     func follow(isSure: Bool = false) {
         let moved = library.follow(isSure: isSure)
         if !moved.isEmpty { carry(moved) }
+        let gone = library.forgetGroups()
+        if !gone.isEmpty { leave(gone) }
     }
 
     static func carried(_ drafts: [String: Design], _ moved: [String: String]) -> [String: Design] {

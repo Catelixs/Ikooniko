@@ -182,6 +182,15 @@ final class Studio: ObservableObject {
         (chosenApps, chosenFolders) = (chosenApps.map { moved[$0] ?? $0 }, chosenFolders.map { moved[$0] ?? $0 })
     }
 
+    /// These are gone. Also in what can be undone, or a change could come back for something that is not there.
+    func leave(_ gone: Set<String>) {
+        func without(_ drafts: [String: Design]) -> [String: Design] { drafts.filter { !gone.contains($0.key) } }
+        if drafts.keys.contains(where: gone.contains) { drafts = without(drafts) }
+        (undoStack, redoStack) = (undoStack.map(without), redoStack.map(without))
+        folders.removeAll { gone.contains($0.path) }
+        if chosenFolders.contains(where: gone.contains) { chosenFolders.removeAll(where: gone.contains) }
+    }
+
     /// Waits for the first list of apps.
     var whenListed: (() -> Void)?
 

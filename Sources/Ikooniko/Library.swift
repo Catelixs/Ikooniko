@@ -246,6 +246,22 @@ final class Library: ObservableObject {
     }
 
     func removeFolder(_ path: String) { folders.removeAll { $0 == path }; dropEarlier(path); save() }
+    /// Everything about these folders, also what was kept of them.
+    func forget(_ paths: Set<String>) {
+        folders.removeAll(where: paths.contains)
+        applied = applied.filter { !paths.contains($0.key) }
+        notes = notes.filter { !paths.contains($0.key) }
+        waiting.removeAll { paths.contains($0.path) }
+        if paths.contains(where: { earlier.places[$0] != nil }) { paths.forEach { earlier.forget($0) }; writeEarlier() }
+        // Not saved: the next start does it again, so what was kept stays until then.
+        guard save() else { return }
+        writeNotes()
+        for path in paths {
+            IconFile.dropBackup(path)
+            try? FileManager.default.removeItem(at: Originals.file(path))
+            Originals.forget(Target(path: path, name: ""))
+        }
+    }
     private func dropEarlier(_ path: String) { if earlier.places[path] != nil { earlier.forget(path); writeEarlier() } }
     func addApp(_ path: String) { if !apps.contains(path) { apps.append(path); save(); note([path]) } }
     func removeApp(_ path: String) { apps.removeAll { $0 == path }; dropEarlier(path); save() }

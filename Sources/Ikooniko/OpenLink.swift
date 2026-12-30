@@ -2,6 +2,7 @@ import AppKit
 
 /// “Another icon in Ikooniko…” in Dockiko: shows the window with that app chosen. It never changes an icon.
 /// Any program can send this message, so it only holds a bundle ID, and Ikooniko looks up the app itself.
+/// For a group in its Dock there is a message of its own, see DockGroups.swift.
 /// Other apps know that this version can do it from `feature` in Nuviko Link; see Nuviko/docs/KOPPELING.md.
 final class OpenLink: NSObject {
     static let feature = "open-app"
@@ -9,19 +10,20 @@ final class OpenLink: NSObject {
     /// At most one a second.
     static let pause = 1.0
 
+    private let isValid: (String) -> Bool
     private let act: (String) -> Void
     private var last = Date.distantPast
 
     /// Listens from now on. `name` is another one in the tests, so they never talk to the real Ikooniko.
-    init(_ name: Notification.Name = message, act: @escaping (String) -> Void) {
-        self.act = act
+    init(_ name: Notification.Name = message, isValid: @escaping (String) -> Bool = OpenLink.isID, act: @escaping (String) -> Void) {
+        (self.isValid, self.act) = (isValid, act)
         super.init()
         DistributedNotificationCenter.default().addObserver(self, selector: #selector(heard(_:)), name: name, object: nil, suspensionBehavior: .deliverImmediately)
     }
     deinit { DistributedNotificationCenter.default().removeObserver(self) }
 
     @objc private func heard(_ note: Notification) {
-        guard let id = note.object as? String, OpenLink.isID(id) else { return }
+        guard let id = note.object as? String, isValid(id) else { return }
         DispatchQueue.main.async { self.take(id) }
     }
 
