@@ -103,7 +103,7 @@ Go to Settings → **Icons that change by themselves**.
 <a id="packs"></a>
 ## A whole icon pack at once
 
-1. Open **Themes** and click **Download** at one of the packs under **Whole icon packs**: WhiteSur, Colloid, Numix Circle or Papirus.
+1. Open **Themes** and click **Whole icon packs**. Click **Download** at one of them: WhiteSur, Colloid, Numix Circle or Papirus.
 2. Click **Try it first**. Ikooniko looks up the icons that belong to your apps.
 3. No pack has every app. Ikooniko asks whether it may make a matching version of the others, from their own icon. You can also leave them as they are, or make your choice the usual one in **Settings**.
 4. Happy with it? Click **Apply all**.

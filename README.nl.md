@@ -40,6 +40,7 @@ De Icoonmaker begint met niets: een afbeelding, een symbool, een emoji of tekst.
 <summary><b>Alles wat het kan</b></summary>
 
 - **Alles vinden**: ⌘F zoekt in je iconen, je bibliotheek, thema's en alle instellingen, ook met andere woorden.
+- **Eerder gebruikt**: de laatste vijf iconen die je een app of map gaf, om opnieuw te kiezen.
 - **Volgt je mappen**: hernoem of verplaats een map, en Ikooniko kent het icoon en de weg terug nog steeds.
 - **Veel tegelijk**: kies met ⌘ meer apps of mappen en verander ze samen, ook apps buiten de map Apps.
 - **Twaalf kleuren voor mappen**, elke eigen kleur, of een verloop.
@@ -56,14 +57,15 @@ De Icoonmaker begint met niets: een afbeelding, een symbool, een emoji of tekst.
 - **Kopieer en plak een stijl** van het ene icoon naar het andere.
 - **Vanzelf mee** (staat uit): iconen die meegaan met je achtergrond, of met licht en donker.
 - **24 kant-en-klare stijlen** die werken met de iconen die al op je Mac staan, en **Verras me** als je niet kunt kiezen. Bewaar je eigen stijlen, of deel er een als bestand.
-- **Zoek een match**: elke app krijgt de kleur die er het best bij past, elke klik geeft een ander idee, en met één knop match je alles. Andere achtergrond? Dan biedt Ikooniko aan om opnieuw te matchen.
+- **Zoek een match**: elke app krijgt de kleur die er het best bij past, elke klik geeft een ander idee, en met één knop match je alles. Andere achtergrond? Dan biedt Ikooniko aan om opnieuw te matchen. Met meer schermen kies je welk scherm telt.
 - **Reservekopie**: je instellingen, bibliotheek, thema's en iconen in één bestand, voor een nieuwe Mac of voor de zekerheid.
 - **Begint ook in de Finder**: klik rechts op een app of map → Voorzieningen → **Icoon veranderen met Ikooniko**. Bij een map kun je de mappen erin meenemen.
-- **Hele icoonpakketten**: van apps die een pakket niet kent, maakt Ikooniko een passende versie.
+- **Hele icoonpakketten**: bekijk eerst een paar voorbeelden. Van apps die een pakket niet kent, maakt Ikooniko een passende versie.
+- **Nieuwe apps doen mee**: iets nieuws geïnstalleerd terwijl je een thema gebruikt? Ikooniko vraagt of die app dezelfde stijl moet krijgen.
 - **Kant-en-klare iconen**: één klik naar [macosicons.com](https://macosicons.com), met de naam van de app al gekopieerd. Sleep wat je downloadt terug naar Ikooniko.
-- **Niet in de weg**: hij staat alleen in het Dock zolang het venster open is. Een icoon in de menubalk kan, maar staat standaard uit.
+- **Niet in de weg**: een venster dat naast je werk past, en alleen in het Dock zolang het open is. Een icoon in de menubalk kan, maar staat standaard uit.
 - **Je eigen stijl voor het venster**: negen thema's voor het venster zelf, licht of donker, en je eigen accentkleur.
-- **Deel van een familie**: met [Nuviko](https://github.com/Catelixs/Nuviko) geef je Ikooniko, Velieko, Curviko en Widiko in één klik dezelfde stijl.
+- **Deel van een familie**: met [Nuviko](https://github.com/Catelixs/Nuviko) geef je Ikooniko, Velieko, Curviko, Widiko en Dockiko in één klik dezelfde stijl.
 - **Nederlands en Engels**: volgt je Mac, of kies zelf.
 </details>
 
@@ -130,7 +132,7 @@ Kies eerst **Instellingen → Zet alles terug…**, want je iconen blijven staan
 
 ## Privacy
 
-**Geen account, geen reclame, geen tracking, er wordt niets geteld.** Uit zichzelf vraagt Ikooniko alleen één keer per dag aan GitHub wat de nieuwste versie is; dat zet je uit bij **Instellingen → Eén keer per dag zoeken**. Een icoonpakket komt pas als je op Download klikt, en in één keer, dus niemand ziet welke apps je hebt. Je afbeeldingen en instellingen blijven op je Mac, in `~/Library/Application Support/Ikooniko`.
+**Geen account, geen reclame, geen tracking, er wordt niets geteld.** Uit zichzelf vraagt Ikooniko alleen één keer per dag aan GitHub wat de nieuwste versie is; dat zet je uit bij **Instellingen → Eén keer per dag zoeken**. Een icoonpakket komt pas van GitHub als je op **Download** klikt, en in één keer. Klik je op **Voorbeelden**, dan haalt Ikooniko acht kleine plaatjes van dat pakket op, voor iedereen dezelfde. Zo ziet niemand welke apps je hebt. Je afbeeldingen en instellingen blijven op je Mac, in `~/Library/Application Support/Ikooniko`.
 
 ## Laat van je horen
 

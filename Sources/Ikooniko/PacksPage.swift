@@ -14,7 +14,7 @@ struct PacksPage: View {
         HStack(alignment: .top, spacing: 16) {
             VStack(spacing: 12) {
                 SearchField(text: $studio.search, prompt: L("Search themes")).frame(maxWidth: 260).frame(maxWidth: .infinity, alignment: .leading)
-                ScrollView { list.padding(.bottom, 8) }
+                ScrollViewReader { place in ScrollView { list { withAnimation { place.scrollTo(OnlineSection.id, anchor: .top) } }.padding(.bottom, 8) } }
             }
             side.frame(width: 300)
         }
@@ -30,9 +30,10 @@ struct PacksPage: View {
         .sheet(item: $studio.question) { FillSheet(question: $0, studio: studio) }
     }
 
-    @ViewBuilder private var list: some View {
+    /// `showPacks`: goes to the packs of others, below all the themes.
+    @ViewBuilder private func list(_ showPacks: @escaping () -> Void) -> some View {
         let wanted = Wanted(studio.search)
-        if wanted.isEmpty { everything } else {
+        if wanted.isEmpty { everything(showPacks) } else {
             let packs = (library.packs + backdrop.packs + Looks.packs).filter { $0.fits(wanted) }, online = OnlinePacks.all.filter { wanted.fits([$0.name, $0.author] + Wanted.both($0.about)) }
             VStack(alignment: .leading, spacing: 12) {
                 if packs.isEmpty, online.isEmpty {
@@ -49,7 +50,7 @@ struct PacksPage: View {
         }
     }
 
-    private var everything: some View {
+    private func everything(_ showPacks: @escaping () -> Void) -> some View {
         LazyVStack(alignment: .leading, spacing: 12) {
             Heading(L("Your themes"))
             LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
@@ -70,9 +71,13 @@ struct PacksPage: View {
                 Heading(title: L("Goes with your wallpaper")) { ScreenMenu() }.padding(.top, 6)
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 14) { ForEach(backdrop.packs) { card($0) } }
             }
-            OnlineSection(studio: studio, library: library).padding(.top, 6)
-            Heading(L("For your whole Mac")).padding(.top, 6)
+            // What works right away comes first; what has to be downloaded is one click further.
+            Heading(title: L("For your whole Mac")) {
+                Button(action: showPacks) { Label(L("Whole icon packs"), systemImage: "arrow.down") }.controlSize(.small)
+            }
+            .padding(.top, 6)
             LazyVGrid(columns: columns, alignment: .leading, spacing: 14) { ForEach(Looks.packs) { card($0) } }
+            OnlineSection(studio: studio, library: library).padding(.top, 6).id(OnlineSection.id)
         }
     }
 
@@ -144,6 +149,7 @@ private struct Collage: View {
 
 /// Whole packs of others. Nothing is fetched until someone clicks.
 private struct OnlineSection: View {
+    static let id = "online"
     @ObservedObject var studio: Studio
     @ObservedObject var library: Library
     var sources = OnlinePacks.all

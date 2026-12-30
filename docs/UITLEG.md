@@ -103,7 +103,7 @@ Ga naar Instellingen → **Iconen die vanzelf veranderen**.
 <a id="packs"></a>
 ## Een heel icoonpakket in één keer
 
-1. Open **Thema's** en klik bij **Hele icoonpakketten** op **Download** bij WhiteSur, Colloid, Numix Circle of Papirus.
+1. Open **Thema's** en klik op **Hele icoonpakketten**. Klik op **Download** bij WhiteSur, Colloid, Numix Circle of Papirus.
 2. Klik op **Probeer eerst**. Ikooniko zoekt de iconen die bij jouw apps horen.
 3. Geen enkel pakket heeft elke app. Ikooniko vraagt of het van de andere apps zelf een passende versie mag maken, met hun eigen icoon. Je kunt ze ook laten zoals ze zijn, of bij **Instellingen** één keer kiezen wat er altijd gebeurt.
 4. Tevreden? Klik op **Pas alles toe**.

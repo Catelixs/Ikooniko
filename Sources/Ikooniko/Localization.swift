@@ -609,6 +609,7 @@ enum Translations {
         "Welcome to Ikooniko": "Welkom bij Ikooniko",
         "What gets this icon?": "Wat krijgt dit icoon?",
         "Whole folder": "Hele map",
+        "Whole icon packs": "Hele icoonpakketten",
         "Whole icon packs, free to download": "Hele icoonpakketten, gratis te downloaden",
         "Window": "Venster",
         "With light and dark": "Met licht en donker",
