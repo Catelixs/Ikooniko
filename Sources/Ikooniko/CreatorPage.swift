@@ -27,9 +27,12 @@ struct CreatorPage: View {
                 .controlSize(.large)
                 Canvas(design: design, studio: studio)
                 Panel {
-                    ViewThatFits(in: .horizontal) {
-                        sizes([64, 48, 32, 16], design)
-                        sizes([64, 32, 16], design)
+                    // On top of an empty row, as above the list of apps: the window measures that one instead of both of these.
+                    Color.clear.frame(height: 82).overlay {
+                        ViewThatFits(in: .horizontal) {
+                            sizes([64, 48, 32, 16], design)
+                            sizes([64, 32, 16], design)
+                        }
                     }
                 }
                 .padding(.bottom, 4)
@@ -60,7 +63,7 @@ struct CreatorPage: View {
             ForEach(all, id: \.self) { side in
                 VStack(spacing: 4) {
                     Image(nsImage: Pictures.icon(design, for: .creator, points: side)).resizable().frame(width: side, height: side)
-                    Text("\(Int(side))").font(.system(size: 11)).foregroundColor(.secondary).monospacedDigit()
+                    Text("\(Int(side))").font(.system(size: 11)).foregroundColor(.secondary).monospacedDigit().frame(height: 14)
                 }
             }
             Spacer(minLength: 0)

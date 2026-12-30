@@ -18,8 +18,9 @@ struct IconsPage: View {
         .pageEdges()
     }
 
-    /// In a small window the words go, not the buttons.
-    private var filter: some View { ViewThatFits(in: .horizontal) { filter(isShort: false); filter(isShort: true) } }
+    /// In a small window the words go, not the buttons. On top of an empty row, so the window does not measure both of them
+    /// again and again: that took longer than all the rest while someone drags a slider.
+    private var filter: some View { Color.clear.frame(height: 30).overlay { ViewThatFits(in: .horizontal) { filter(isShort: false); filter(isShort: true) } } }
 
     private func filter(isShort: Bool) -> some View {
         HStack(spacing: 6) {
