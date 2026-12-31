@@ -60,9 +60,11 @@ The Icon Creator starts from nothing: an image, a symbol, an emoji or text. Keep
 - **Find match**: every app gets the colour that suits it best, every click gives another idea, and one button matches everything. Another wallpaper? Ikooniko offers to match again. With more screens you choose which one counts.
 - **Backup**: your settings, library, themes and icons in one file, for a new Mac or to be safe.
 - **Starts in Finder too**: right-click an app or folder → Services → **Change Icon with Ikooniko**. Folders can bring the folders inside along.
+- **Works with Dockiko**: right-click a group in Dockiko → **Make an icon in Ikooniko…**, and that group is ready for you in Ikooniko.
 - **Whole icon packs**: look at a few examples first. For apps a pack does not know, Ikooniko makes a matching version.
 - **New apps join in**: installed something new while you use a theme? Ikooniko asks whether it should get the same style.
 - **Ready-made icons**: one click to [macosicons.com](https://macosicons.com), with the name of the app already copied. Drag what you downloaded back to Ikooniko.
+- **Explains itself**: rest your mouse on a slider, switch or list, and Ikooniko says what it does. What you rarely need is tucked away under *More*.
 - **Out of your way**: a window that fits next to your work, and only in the Dock while it is open. An icon in the menu bar is possible, but off by default.
 - **Your style for the window**: nine themes for the window itself, light or dark, and your own accent colour.
 - **Part of a family**: with [Nuviko](https://github.com/Catelixs/Nuviko) you give Ikooniko, Velieko, Curviko, Widiko and Dockiko the same style with one click.
@@ -100,7 +102,7 @@ xattr -dr com.apple.quarantine /Applications/Ikooniko.app
 2. **App icons** and **Folder icons**: click one, or hold ⌘ to choose more than one. Pick a style or a colour, or drop an image straight on an icon.
 3. Look at the preview and your own Dock at the bottom. **Nothing changes on your Mac until you click Apply.**
 4. **Themes**: restyle everything at once. **Try it first** shows it before anything changes.
-5. Want an icon back? Choose it and click **Original**. **Settings → Restore everything…** does it for all of them.
+5. Want an icon back? Choose it and click **Original**. **Settings → More settings → Restore everything…** does it for all of them.
 </details>
 
 <details>
@@ -127,7 +129,7 @@ xattr -dr com.apple.quarantine /Applications/Ikooniko.app
 <details>
 <summary><b>Remove Ikooniko</b></summary>
 
-First choose **Settings → Restore everything…**, because your icons stay when the app is gone. Then turn off **Open at login** if you turned it on, choose **Quit Ikooniko**, and drag the app to the Trash. Delete `~/Library/Application Support/Ikooniko` to remove your images and settings too.
+First choose **Settings → More settings → Restore everything…**, because your icons stay when the app is gone. Then turn off **Open at login** if you turned it on, choose **Quit Ikooniko**, and drag the app to the Trash. Delete `~/Library/Application Support/Ikooniko` to remove your images and settings too.
 </details>
 
 ## Privacy

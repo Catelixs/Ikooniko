@@ -45,6 +45,8 @@ macOS also says that Apple could not check Ikooniko. It says that about every ap
 
 Right-click an app or folder → **Services** → **Change Icon with Ikooniko**.
 
+Do you use Dockiko 0.2.0 or newer? Right-click a group there and choose **Make an icon in Ikooniko…**.
+
 <a id="folders"></a>
 ## A folder with all folders inside
 

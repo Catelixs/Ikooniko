@@ -267,7 +267,7 @@ private struct FillSheet: View {
             }
             .controlSize(.large)
         }
-        .padding(22).frame(width: 520)
+        .padding(22).frame(width: 600)
     }
 
     private func row(_ title: String, _ picture: @escaping (Target) -> NSImage) -> (ArraySlice<Target>) -> AnyView {

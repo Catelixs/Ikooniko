@@ -240,7 +240,7 @@ struct PermissionSheet: View {
             }
             .controlSize(.large)
         }
-        .padding(24).frame(width: 560)
+        .padding(24).frame(width: 620)
     }
 
     private func step(_ number: Int, _ text: String) -> some View { StepRow(number: number) { Text(text).fixedSize(horizontal: false, vertical: true) } }

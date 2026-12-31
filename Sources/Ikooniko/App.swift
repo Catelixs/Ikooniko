@@ -471,6 +471,7 @@ enum Snapshots {
                 Library.shared.addPack(pack); (studio.tab, studio.packID) = (.themes, pack.id)
             }),
             ("own-theme-change", { studio.changing = Library.shared.packs.first }),
+            ("fill", { studio.changing = nil; studio.tab = .themes; let pack = Looks.packs[5]; studio.question = .init(pack: pack, missing: Array(studio.apps.prefix(6)), fitting: .of(pack), appliesNow: false) }),
             ("own-theme-removed", { studio.changing = nil; if let pack = Library.shared.packs.first { Library.shared.removePack(pack.id) } }),
             ("twins", {
                 // Two folders with one name, in the folder for test data.

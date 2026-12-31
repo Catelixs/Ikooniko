@@ -60,9 +60,11 @@ De Icoonmaker begint met niets: een afbeelding, een symbool, een emoji of tekst.
 - **Zoek een match**: elke app krijgt de kleur die er het best bij past, elke klik geeft een ander idee, en met één knop match je alles. Andere achtergrond? Dan biedt Ikooniko aan om opnieuw te matchen. Met meer schermen kies je welk scherm telt.
 - **Reservekopie**: je instellingen, bibliotheek, thema's en iconen in één bestand, voor een nieuwe Mac of voor de zekerheid.
 - **Begint ook in de Finder**: klik rechts op een app of map → Voorzieningen → **Icoon veranderen met Ikooniko**. Bij een map kun je de mappen erin meenemen.
+- **Werkt samen met Dockiko**: klik in Dockiko rechts op een groep → **Icoon maken in Ikooniko…**, en die groep staat voor je klaar in Ikooniko.
 - **Hele icoonpakketten**: bekijk eerst een paar voorbeelden. Van apps die een pakket niet kent, maakt Ikooniko een passende versie.
 - **Nieuwe apps doen mee**: iets nieuws geïnstalleerd terwijl je een thema gebruikt? Ikooniko vraagt of die app dezelfde stijl moet krijgen.
 - **Kant-en-klare iconen**: één klik naar [macosicons.com](https://macosicons.com), met de naam van de app al gekopieerd. Sleep wat je downloadt terug naar Ikooniko.
+- **Legt zichzelf uit**: houd je muis op een schuif, schakelaar of lijst, en Ikooniko zegt wat het doet. Wat je zelden nodig hebt, zit onder *Meer*.
 - **Niet in de weg**: een venster dat naast je werk past, en alleen in het Dock zolang het open is. Een icoon in de menubalk kan, maar staat standaard uit.
 - **Je eigen stijl voor het venster**: negen thema's voor het venster zelf, licht of donker, en je eigen accentkleur.
 - **Deel van een familie**: met [Nuviko](https://github.com/Catelixs/Nuviko) geef je Ikooniko, Velieko, Curviko, Widiko en Dockiko in één klik dezelfde stijl.
@@ -100,7 +102,7 @@ xattr -dr com.apple.quarantine /Applications/Ikooniko.app
 2. **App-iconen** en **Map-iconen**: klik er een aan, of houd ⌘ ingedrukt om er meer te kiezen. Kies een stijl of kleur, of sleep een afbeelding zo op een icoon.
 3. Bekijk het voorbeeld en onderaan je eigen Dock. **Er verandert niets op je Mac tot je op Pas toe klikt.**
 4. **Thema's**: geef alles in één keer een nieuwe stijl. Met **Probeer eerst** zie je het voordat er iets verandert.
-5. Wil je een icoon terug? Kies het en klik op **Origineel**. Met **Instellingen → Zet alles terug…** doe je dat voor alles.
+5. Wil je een icoon terug? Kies het en klik op **Origineel**. Met **Instellingen → Meer instellingen → Zet alles terug…** doe je dat voor alles.
 </details>
 
 <details>
@@ -127,7 +129,7 @@ xattr -dr com.apple.quarantine /Applications/Ikooniko.app
 <details>
 <summary><b>Ikooniko verwijderen</b></summary>
 
-Kies eerst **Instellingen → Zet alles terug…**, want je iconen blijven staan als de app weg is. Zet daarna **Open bij inloggen** uit als je dat had aangezet, kies **Stop Ikooniko** en sleep de app naar de prullenmand. Verwijder `~/Library/Application Support/Ikooniko` om ook je afbeeldingen en instellingen te wissen.
+Kies eerst **Instellingen → Meer instellingen → Zet alles terug…**, want je iconen blijven staan als de app weg is. Zet daarna **Open bij inloggen** uit als je dat had aangezet, kies **Stop Ikooniko** en sleep de app naar de prullenmand. Verwijder `~/Library/Application Support/Ikooniko` om ook je afbeeldingen en instellingen te wissen.
 </details>
 
 ## Privacy

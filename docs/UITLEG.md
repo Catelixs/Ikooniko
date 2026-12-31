@@ -45,6 +45,8 @@ macOS zegt daarbij ook dat Apple Ikooniko niet kon controleren. Dat zegt het ove
 
 Klik rechts op een app of map → **Voorzieningen** (Services) → **Icoon veranderen met Ikooniko**.
 
+Gebruik je Dockiko 0.2.0 of nieuwer? Klik daar rechts op een groep en kies **Icoon maken in Ikooniko…**.
+
 <a id="folders"></a>
 ## Een map met alle mappen erin
 
