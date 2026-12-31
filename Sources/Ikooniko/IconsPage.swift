@@ -40,7 +40,7 @@ struct IconsPage: View {
         if shown.isEmpty {
             VStack(spacing: 10) {
                 Image(systemName: studio.query.isEmpty ? "paintbrush" : "magnifyingglass").font(.system(size: 26)).foregroundColor(.quiet)
-                Text(studio.query.isEmpty ? L("Nothing was changed yet") : L("Nothing found for “%@”", studio.query)).font(.system(size: 14, weight: .semibold))
+                Text(studio.query.isEmpty ? L("Nothing was changed yet") : L("Nothing found for “%@”", studio.query)).familyHeading(15)
                 Button(L("Show everything")) { studio.query = ""; studio.filter = .all }
             }
             .frame(maxWidth: .infinity).padding(.top, 70)
@@ -91,7 +91,7 @@ private struct Cell: View {
                         Text(" ").lineLimit(2, reservesSpace: true).font(.system(size: 11)).hidden()
                         VStack(spacing: 0) {
                             Text(target.name).font(.system(size: 11, weight: weight)).lineLimit(1)
-                            Text(place).font(.system(size: 10)).foregroundColor(.quiet).lineLimit(1).truncationMode(.head)
+                            Text(place).font(.system(size: 10)).foregroundColor(style.quiet).lineLimit(1).truncationMode(.head)
                         }
                     }
                     .frame(maxWidth: .infinity)

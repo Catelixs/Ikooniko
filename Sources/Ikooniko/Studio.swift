@@ -8,7 +8,8 @@ enum Tab: String, CaseIterable {
     /// Only in Developer Mode.
     case inspector, history, tests
 
-    static let forEveryone: [Tab] = [.apps, .folders, .creator, .library, .themes, .look, .settings]
+    static let forEveryone: [Tab] = [.apps, .folders, .creator, .library, .themes, .settings]
+    /// `look` is the second half of Settings.
     static let forDevelopers: [Tab] = [.inspector, .history, .tests]
 
     var title: String {
@@ -35,7 +36,8 @@ enum Tab: String, CaseIterable {
         case .library: return L("Your own icons, to use again and again")
         case .themes: return L("Many icons at once, in one style")
         case .look: return L("How the window of Ikooniko looks")
-        case .settings, .inspector, .history, .tests: return ""
+        case .settings: return L("How Ikooniko works, and what it does by itself")
+        case .inspector, .history, .tests: return ""
         }
     }
 
@@ -822,10 +824,14 @@ enum Pictures {
 // MARK: - What the window says
 
 extension Studio {
+    /// The part of Themes with the packs of others.
+    static let packs = "online"
+    func showPacks() { tab = .themes; search = ""; opened.insert(Self.packs); spot = Self.packs }
+
     /// New icons on this page that are not on the Mac yet.
     var waitingHere: Int { tab == .apps || tab == .folders ? draftTargets.filter { $0.isFolder == (tab == .folders) }.count : 0 }
     /// How things stand, when there is something to say.
-    var title: String { let count = waitingHere; return count == 0 ? tab.title : count == 1 ? L("1 new icon is waiting") : L("%d new icons are waiting", count) }
+    var title: String { let count = waitingHere; return count == 0 ? (tab == .look ? Tab.settings : tab).title : count == 1 ? L("1 new icon is waiting") : L("%d new icons are waiting", count) }
     var about: String { let count = waitingHere; return count == 0 ? tab.about : count == 1 ? L("You already see it here. Click Apply to put it on your Mac.") : L("You already see them here. Click Apply to put them on your Mac.") }
     /// "Apply all" is there, also for icons that are not chosen now. Then only that button has a colour.
     var offersAll: Bool { tab.hasDesign && tab != .creator && pending.keys.contains { !selection.contains($0) } }

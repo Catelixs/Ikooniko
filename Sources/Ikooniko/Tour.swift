@@ -48,7 +48,7 @@ final class Tour: ObservableObject {
         var text: String {
             switch self {
             case .welcome: return L("Give your apps and folders the icons you like. Shall I show you around? It takes less than a minute.")
-            case .parts: return L("Start with your apps or your folders. In the Library you keep your own icons. Orange numbers are changes that are not on your Mac yet.")
+            case .parts: return L("Start with your apps or your folders. In the Library you keep your own icons. A number there counts the changes that are not on your Mac yet.")
             case .creator: return L("Here you make an icon from nothing: background, shape, image, symbol or text. Keep it in your library, use it on an app or folder, or export it.")
             case .list: return L("Click an app or folder. Hold ⌘ to choose more than one. You can also drop an image straight on an icon. A lock means that macOS does not allow a change.")
             case .change: return L("Choose a style, a colour or your own image, and change every detail. Drag the picture in the preview to its place.")
@@ -156,7 +156,7 @@ struct TourView: View {
                 if step != .ready { Button(L("Skip")) { tour.finish() }.buttonStyle(.plain).foregroundColor(.quiet).padding(.vertical, 6).padding(.leading, 12).contentShape(Rectangle()) }
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text(step.title).font(.system(size: 19, weight: .bold)).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                Text(step.title).familyHeading(19).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 Text(step.text).font(.system(size: 13)).foregroundColor(.quiet).fixedSize(horizontal: false, vertical: true)
             }
             if step == .ready, !AppInfo.isRunningFromDownload { LoginSwitch() }

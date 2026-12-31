@@ -26,7 +26,7 @@ struct LayersPanel: View {
                 add(L("Symbol"), "star") { studio.add(.symbol) }
                 add(L("Text"), "textformat") { studio.add(.text) }
             }
-            .disabled(isFull).padding(.top, 2)
+            .controlSize(.small).disabled(isFull).padding(.top, 2)
             Note(order.isEmpty ? L("Nothing on it yet. Add an image, a symbol or a text.") : L("Click something here or on the icon. Then drag it to its place, or make it larger with the dot at its corner."))
         }
     }
@@ -86,28 +86,28 @@ struct LayerSettings: View {
         Panel {
             switch layer.kind {
             case .symbol:
-                Row(L("Symbol")) {
+                Row(L("Symbol"), help: L("Opens a list with symbols to choose from.")) {
                     Button { symbolsOpen = true } label: { Image(systemName: layer.symbol).frame(width: 40) }.accessibilityLabel(L("Choose a symbol"))
                         .popover(isPresented: $symbolsOpen, arrowEdge: .leading) { SymbolPicker(symbol: studio.bind(layer: index, \.symbol)) }
                 }
-                MenuRow(L("Thickness"), studio.bind(layer: index, \.weight), Design.Weight.allCases.map { ($0, $0.title) })
+                MenuRow(L("Thickness"), help: L("How thick the lines of the symbol are."), studio.bind(layer: index, \.weight), Design.Weight.allCases.map { ($0, $0.title) })
             case .text:
-                Row(L("Emoji or text")) { EmojiField(text: studio.bind(layer: index, \.text), most: 12) }
-                Row(L("Font")) { Picker(L("Font"), selection: studio.bind(layer: index, \.font)) { ForEach(FontList.all(layer.font), id: \.0) { Text($0.1).tag($0.0) } }.frame(width: 170) }
+                Row(L("Emoji or text"), help: L("Type a few letters or an emoji; it appears on the icon right away.")) { EmojiField(text: studio.bind(layer: index, \.text), most: 12) }
+                Row(L("Font"), help: L("The letters of the text on the icon.")) { Picker(L("Font"), selection: studio.bind(layer: index, \.font)) { ForEach(FontList.all(layer.font), id: \.0) { Text($0.1).tag($0.0) } }.frame(width: 170) }
             case .image:
-                if design.base == .folder { Button { studio.cover(with: index) } label: { Label(L("Over the whole folder"), systemImage: "folder.fill") } }
-                Button { studio.askLayerImage(index) } label: { Label(L("Another image…"), systemImage: "photo") }
+                if design.base == .folder { Button { studio.cover(with: index) } label: { Label(L("Over the whole folder"), systemImage: "folder.fill") }.explained(L("Stretches the photo over the whole folder, in its shape.")) }
+                Button { studio.askLayerImage(index) } label: { Label(L("Another image…"), systemImage: "photo") }.explained(L("Chooses another image from your Mac for this icon."))
             }
-            if layer.kind != .image { ColourRow(title: L("Colour"), hex: studio.bind(layer: index, \.ink), choices: Palette.ink) }
-            Amount(title: L("Size"), value: studio.bind(layer: index, \.size), range: Layer.sizeRange, percent: true)
-            Amount(title: L("Turn"), value: studio.bind(layer: index, \.turn), range: Design.turnRange, reset: layer.turn == 0 ? nil : { studio.bind(layer: index, \.turn).wrappedValue = 0 })
-            if design.base == .folder || design.shape != .free { SwitchRow(design.base == .folder ? L("Stay inside the folder") : L("Stay inside the shape"), studio.bind(layer: index, \.staysInside)) }
+            if layer.kind != .image { ColourRow(title: L("Colour"), help: L("The colour of this part of the icon."), hex: studio.bind(layer: index, \.ink), choices: Palette.ink) }
+            Amount(title: L("Size"), help: L("How large it is on the icon."), value: studio.bind(layer: index, \.size), range: Layer.sizeRange, percent: true)
+            Amount(title: L("Turn"), help: L("Turns it around its middle."), value: studio.bind(layer: index, \.turn), range: Design.turnRange, reset: layer.turn == 0 ? nil : { studio.bind(layer: index, \.turn).wrappedValue = 0 })
+            if design.base == .folder || design.shape != .free { SwitchRow(design.base == .folder ? L("Stay inside the folder") : L("Stay inside the shape"), help: L("Cuts off what sticks out over the edge."), studio.bind(layer: index, \.staysInside)) }
             More("layer", studio) {
-                Amount(title: L("Left or right"), value: studio.bind(layer: index, \.x), range: Design.moveRange, percent: true)
-                Amount(title: L("Up or down"), value: studio.bind(layer: index, \.y), range: Design.moveRange, percent: true)
-                Amount(title: L("Opacity"), value: studio.bind(layer: index, \.opacity), range: Design.opacityRange, percent: true)
-                Amount(title: L("Shadow"), value: studio.bind(layer: index, \.shadow), range: 0...1, percent: true)
-                SwitchRow(L("Mirror"), studio.bind(layer: index, \.flip))
+                Amount(title: L("Left or right"), help: L("Moves it to the left or right. You can also drag it on the icon."), value: studio.bind(layer: index, \.x), range: Design.moveRange, percent: true)
+                Amount(title: L("Up or down"), help: L("Moves it up or down. You can also drag it on the icon."), value: studio.bind(layer: index, \.y), range: Design.moveRange, percent: true)
+                Amount(title: L("Opacity"), help: L("How solid it is. Lower lets more shine through."), value: studio.bind(layer: index, \.opacity), range: Design.opacityRange, percent: true)
+                Amount(title: L("Shadow"), help: L("Puts a shadow behind it."), value: studio.bind(layer: index, \.shadow), range: 0...1, percent: true)
+                SwitchRow(L("Mirror"), help: L("Swaps left and right."), studio.bind(layer: index, \.flip))
             }
         }
     }
@@ -130,10 +130,11 @@ struct SpreadPanel: View {
                 }
                 .frame(maxWidth: .infinity)
             }
+            .explained(L("Gives everything you selected its own colour, from red to purple."))
             HStack(spacing: 8) {
                 picker(L("From"), $from)
                 picker(L("To"), $to)
-                Button { studio.spread(.between(from, to)) } label: { Text(L("Spread")).frame(maxWidth: .infinity) }
+                Button { studio.spread(.between(from, to)) } label: { Text(L("Spread")).frame(maxWidth: .infinity) }.explained(L("Lets the colours run from the first to the second over your selection."))
             }
             if !isFolders { Note(L("In the order of your Dock, and then of the list. Tip: choose In the Dock above the list and press ⌘A.")) }
         }

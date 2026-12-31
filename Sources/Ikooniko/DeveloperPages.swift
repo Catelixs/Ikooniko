@@ -45,11 +45,11 @@ struct InspectorPage: View {
                 if let target = chosen.flatMap(studio.target) {
                     VStack(spacing: 14) {
                         Panel {
-                            Text(target.name).font(.system(size: 17, weight: .bold))
+                            Text(target.name).familyHeading(17)
                             ForEach(facts) { fact in line(fact.name, fact.value) }
                             if !target.isFolder {
                                 if let signature { line(L("Signature"), signature) } else {
-                                    Row(L("Signature")) { Button(isChecking ? L("Checking…") : L("Check")) { check(target) }.disabled(isChecking) }
+                                    Row(L("Signature"), help: L("Checks whether the signature of the app is still good. Changes nothing.")) { Button(isChecking ? L("Checking…") : L("Check")) { check(target) }.disabled(isChecking) }
                                 }
                             }
                         }
@@ -162,9 +162,9 @@ struct TestsPage: View {
                     .controlSize(.large)
                 }
                 SettingsGroup(L("Tools")) {
-                    Row(L("Files of Ikooniko")) { Button(L("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([AppInfo.support]) } }
-                    Row(L("Draw all icons again")) { Button(L("Empty the cache")) { Pictures.rest(); studio.refresh() } }
-                    Row(L("Look for icons that are gone")) { Button(L("Check now")) { Task { @MainActor in await library.reapply(quietly: false) } }.disabled(studio.isBusy) }
+                    Row(L("Files of Ikooniko"), help: L("Shows the folder in Finder where Ikooniko keeps everything.")) { Button(L("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([AppInfo.support]) } }
+                    Row(L("Draw all icons again"), help: L("Forgets the pictures that were drawn and makes them again. Your icons stay.")) { Button(L("Empty the cache")) { Pictures.rest(); studio.refresh() } }
+                    Row(L("Look for icons that are gone"), help: L("Looks for icons that an update removed, and puts them back.")) { Button(L("Check now")) { Task { @MainActor in await library.reapply(quietly: false) } }.disabled(studio.isBusy) }
                 }
             }
             .frame(maxWidth: 620).padding(.bottom, 10).frame(maxWidth: .infinity)

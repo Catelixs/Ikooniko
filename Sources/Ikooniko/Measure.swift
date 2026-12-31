@@ -37,7 +37,7 @@ enum Measure {
         let start = used()
         print(String(format: "MEASURE start, up to three seconds after it: %.0f ms main, %.0f ms all, %d apps", start.main, start.all, studio.apps.count))
         await cost("window comes forward again", 5) { _ in studio.refresh() }
-        for tab in Tab.forEveryone { await cost("page " + tab.rawValue, 4) { studio.tab = $0 % 2 == 0 ? tab : tab == .settings ? .look : .settings } }
+        for tab in Tab.forEveryone + [.look] { await cost("page " + tab.rawValue, 4) { studio.tab = $0 % 2 == 0 ? tab : tab == .settings ? .look : .settings } }
         studio.tab = .apps
         await rest(1)
         await cost("other app chosen", 10) { studio.choose(studio.apps.filter { !$0.isProtected }[$0]) }

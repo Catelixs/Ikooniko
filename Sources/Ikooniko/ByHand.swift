@@ -96,7 +96,7 @@ struct ByHandSheet: View {
     var body: some View {
         let list = library.byHand, done = list.filter(\.isDone).count
         VStack(alignment: .leading, spacing: 14) {
-            Text(done == list.count ? L("All done!") : L("macOS protects these apps extra")).font(.system(size: 18, weight: .bold))
+            Text(done == list.count ? L("All done!") : L("macOS protects these apps extra")).familyHeading(18)
             Text(L("Your permission and password are fine. But macOS only lets Finder change these apps. Ikooniko prepares each icon, you only paste it."))
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 8) {

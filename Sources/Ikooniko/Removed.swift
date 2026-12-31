@@ -74,7 +74,7 @@ struct EditPack: View {
     var body: some View {
         let clean = name.trimmingCharacters(in: .whitespaces), now = updated ?? pack
         VStack(alignment: .leading, spacing: 14) {
-            Text(L("Change this theme")).font(.system(size: 18, weight: .bold))
+            Text(L("Change this theme")).familyHeading(18)
             TextField(L("Name of the theme"), text: $name)
             TextField(L("Your name (optional)"), text: $author)
             TextField(L("Description (optional)"), text: $about)

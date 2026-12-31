@@ -20,7 +20,7 @@ struct DesignPanel: View {
                     }
                     Spacer()
                 } else {
-                    Picker(L("Settings"), selection: $studio.page) { ForEach(Studio.Page.allCases, id: \.self) { Text($0.title).tag($0) } }.pickerStyle(.segmented).labelsHidden()
+                    Picker(L("Settings"), selection: $studio.page) { ForEach(Studio.Page.allCases, id: \.self) { Text($0.title).tag($0) } }.pickerStyle(.segmented).labelsHidden().explained(L("Choose which part of the icon you change."))
                     ScrollView {
                         VStack(spacing: 12) {
                             switch studio.page {
@@ -391,7 +391,7 @@ private struct PicturePage: View {
         LayersPanel(studio: studio, isFolder: target.isFolder)
         if let layer { LayerSettings(index: layer, layer: design.layers[layer], studio: studio) } else {
             Panel {
-                MenuRow(L("Picture"), Binding(get: { design.content }, set: { new in
+                MenuRow(L("Picture"), help: L("What is on the icon: the original, an image, a symbol, text, or nothing."), Binding(get: { design.content }, set: { new in
                     // Without a picture yet there is nothing to show.
                     if new == .image, studio.current.image.isEmpty { DispatchQueue.main.async { studio.askImage() } } else { studio.change { $0.choose(content: new) } }
                 }), Design.Content.allCases.filter { !(target.isFolder && design.base == .folder && $0 == .original) && (!target.isCreator || $0 != .original || design.content == .original) }.map { ($0, $0.title) })
@@ -404,63 +404,63 @@ private struct PicturePage: View {
                         }
                         .pickerStyle(.segmented).labelsHidden()
                     }
-                    Button { studio.askImage() } label: { Label(L("Another image…"), systemImage: "photo") }
+                    Button { studio.askImage() } label: { Label(L("Another image…"), systemImage: "photo") }.explained(L("Chooses another image from your Mac for this icon."))
                 case .symbol:
-                    Row(L("Symbol")) {
+                    Row(L("Symbol"), help: L("Opens a list with symbols to choose from.")) {
                         Button { symbolsOpen = true } label: { Image(systemName: design.symbol).frame(width: 40) }.accessibilityLabel(L("Choose a symbol"))
                             .popover(isPresented: $symbolsOpen, arrowEdge: .leading) { SymbolPicker(symbol: studio.bind(\.symbol)) }
                     }
-                    ColourRow(title: L("Colour"), hex: studio.bind(\.ink), choices: Palette.ink)
-                    MenuRow(L("Thickness"), studio.bind(\.weight), Design.Weight.allCases.map { ($0, $0.title) })
+                    ColourRow(title: L("Colour"), help: L("The colour of this part of the icon."), hex: studio.bind(\.ink), choices: Palette.ink)
+                    MenuRow(L("Thickness"), help: L("How thick the lines of the symbol are."), studio.bind(\.weight), Design.Weight.allCases.map { ($0, $0.title) })
                 case .text:
-                    Row(L("Emoji or text")) { EmojiField(text: studio.bind(\.text), most: 12) }
+                    Row(L("Emoji or text"), help: L("Type a few letters or an emoji; it appears on the icon right away.")) { EmojiField(text: studio.bind(\.text), most: 12) }
                     // Some names are very long, so this menu has a width of its own.
-                    Row(L("Font")) { Picker(L("Font"), selection: studio.bind(\.font)) { ForEach(FontList.all(design.font), id: \.0) { Text($0.1).tag($0.0) } }.frame(width: 170) }
-                    ColourRow(title: L("Colour of letters"), hex: studio.bind(\.ink), choices: Palette.ink)
+                    Row(L("Font"), help: L("The letters of the text on the icon.")) { Picker(L("Font"), selection: studio.bind(\.font)) { ForEach(FontList.all(design.font), id: \.0) { Text($0.1).tag($0.0) } }.frame(width: 170) }
+                    ColourRow(title: L("Colour of letters"), help: L("The colour of the symbol or the text."), hex: studio.bind(\.ink), choices: Palette.ink)
                 case .original: if target.isCreator { Note(L("Every app you use this for keeps its own icon in it.")) }
                 case .none: EmptyView()
                 }
             }
             if design.content != .none {
                 Panel {
-                    Amount(title: L("Size"), value: studio.bind(\.size), range: design.sizes, percent: true, reset: design.size == design.usualSize ? nil : { studio.change { $0.size = $0.usualSize } })
-                    Amount(title: L("Left or right"), value: studio.bind(\.x), range: Design.moveRange, percent: true, reset: design.x == 0 ? nil : { studio.change { $0.x = 0 } })
-                    Amount(title: L("Up or down"), value: studio.bind(\.y), range: Design.moveRange, percent: true, reset: design.y == 0 ? nil : { studio.change { $0.y = 0 } })
-                    Amount(title: L("Turn"), value: studio.bind(\.turn), range: Design.turnRange, reset: design.turn == 0 ? nil : { studio.change { $0.turn = 0 } })
-                    Amount(title: L("Opacity"), value: studio.bind(\.opacity), range: Design.opacityRange, percent: true, reset: design.opacity == 1 ? nil : { studio.change { $0.opacity = 1 } })
-                    if !design.coversFolder { Amount(title: L("Shadow"), value: studio.bind(\.shadow), range: 0...1, percent: true, reset: design.shadow == 0 ? nil : { studio.change { $0.shadow = 0 } }) }
+                    Amount(title: L("Size"), help: L("How large it is on the icon."), value: studio.bind(\.size), range: design.sizes, percent: true, reset: design.size == design.usualSize ? nil : { studio.change { $0.size = $0.usualSize } })
+                    Amount(title: L("Left or right"), help: L("Moves it to the left or right. You can also drag it on the icon."), value: studio.bind(\.x), range: Design.moveRange, percent: true, reset: design.x == 0 ? nil : { studio.change { $0.x = 0 } })
+                    Amount(title: L("Up or down"), help: L("Moves it up or down. You can also drag it on the icon."), value: studio.bind(\.y), range: Design.moveRange, percent: true, reset: design.y == 0 ? nil : { studio.change { $0.y = 0 } })
+                    Amount(title: L("Turn"), help: L("Turns it around its middle."), value: studio.bind(\.turn), range: Design.turnRange, reset: design.turn == 0 ? nil : { studio.change { $0.turn = 0 } })
+                    Amount(title: L("Opacity"), help: L("How solid it is. Lower lets more shine through."), value: studio.bind(\.opacity), range: Design.opacityRange, percent: true, reset: design.opacity == 1 ? nil : { studio.change { $0.opacity = 1 } })
+                    if !design.coversFolder { Amount(title: L("Shadow"), help: L("Puts a shadow behind it."), value: studio.bind(\.shadow), range: 0...1, percent: true, reset: design.shadow == 0 ? nil : { studio.change { $0.shadow = 0 } }) }
                     More("picture", studio) {
-                        if design.shadow > 0, !design.coversFolder { ColourRow(title: L("Colour of the shadow"), hex: studio.bind(\.shadowColour), choices: ["#000000"] + Palette.ink) }
-                        if !design.coversFolder { Amount(title: L("Sticker edge"), value: studio.bind(\.outline), range: Design.outlineRange, percent: true, reset: design.outline == 0 ? nil : { studio.change { $0.outline = 0 } }) }
-                        if design.outline > 0, !design.coversFolder { ColourRow(title: L("Colour of the edge"), hex: studio.bind(\.outlineColour), choices: Palette.ink) }
-                        SwitchRow(L("Mirror"), studio.bind(\.flip))
+                        if design.shadow > 0, !design.coversFolder { ColourRow(title: L("Colour of the shadow"), help: L("The colour of that shadow. A bright one gives a glow."), hex: studio.bind(\.shadowColour), choices: ["#000000"] + Palette.ink) }
+                        if !design.coversFolder { Amount(title: L("Sticker edge"), help: L("Draws an edge around the picture, as on a sticker."), value: studio.bind(\.outline), range: Design.outlineRange, percent: true, reset: design.outline == 0 ? nil : { studio.change { $0.outline = 0 } }) }
+                        if design.outline > 0, !design.coversFolder { ColourRow(title: L("Colour of the edge"), help: L("The colour of the sticker edge."), hex: studio.bind(\.outlineColour), choices: Palette.ink) }
+                        SwitchRow(L("Mirror"), help: L("Swaps left and right."), studio.bind(\.flip))
                     }
                 }
             }
             if design.content == .original || design.content == .image {
                 Panel {
-                    MenuRow(L("Colours"), studio.bind(\.filter), Design.Filter.allCases.map { ($0, $0.title) })
+                    MenuRow(L("Colours"), help: L("Keeps the colours of the picture, or changes them all at once."), studio.bind(\.filter), Design.Filter.allCases.map { ($0, $0.title) })
                     if design.filter == .duotone {
-                        ColourRow(title: L("Dark parts"), hex: studio.bind(\.dark))
-                        ColourRow(title: L("Light parts"), hex: studio.bind(\.light))
+                        ColourRow(title: L("Dark parts"), help: L("The colour that the dark parts of the picture get."), hex: studio.bind(\.dark))
+                        ColourRow(title: L("Light parts"), help: L("The colour that the light parts of the picture get."), hex: studio.bind(\.light))
                     }
-                    if design.filter != .none { Amount(title: L("Strength"), value: studio.bind(\.strength), range: 0...1, percent: true, reset: design.strength == 1 ? nil : { studio.change { $0.strength = 1 } }) }
-                    MenuRow(L("Effect"), studio.bind(\.effect), Design.Effect.allCases.map { ($0, $0.title) })
-                    if design.effect != .none { Amount(title: L("Size of the effect"), value: studio.bind(\.effectSize), range: 0...1, percent: true, reset: design.effectSize == 0.3 ? nil : { studio.change { $0.effectSize = 0.3 } }) }
+                    if design.filter != .none { Amount(title: L("Strength"), help: L("How much you see of it. Lower is closer to the original."), value: studio.bind(\.strength), range: 0...1, percent: true, reset: design.strength == 1 ? nil : { studio.change { $0.strength = 1 } }) }
+                    MenuRow(L("Effect"), help: L("Makes the picture look different, for instance like pixels or a newspaper."), studio.bind(\.effect), Design.Effect.allCases.map { ($0, $0.title) })
+                    if design.effect != .none { Amount(title: L("Size of the effect"), help: L("How coarse the effect is."), value: studio.bind(\.effectSize), range: 0...1, percent: true, reset: design.effectSize == 0.3 ? nil : { studio.change { $0.effectSize = 0.3 } }) }
                     More("colours", studio) {
-                        Amount(title: L("Brightness"), value: studio.bind(\.brightness), range: Design.brightRange, percent: true, reset: design.brightness == 0 ? nil : { studio.change { $0.brightness = 0 } })
-                        Amount(title: L("Vividness"), value: studio.bind(\.saturation), range: Design.strongRange, percent: true, reset: design.saturation == 1 ? nil : { studio.change { $0.saturation = 1 } })
-                        Amount(title: L("Contrast"), value: studio.bind(\.contrast), range: Design.contrastRange, percent: true, reset: design.contrast == 1 ? nil : { studio.change { $0.contrast = 1 } })
+                        Amount(title: L("Brightness"), help: L("Makes the picture lighter or darker."), value: studio.bind(\.brightness), range: Design.brightRange, percent: true, reset: design.brightness == 0 ? nil : { studio.change { $0.brightness = 0 } })
+                        Amount(title: L("Vividness"), help: L("Makes the colours softer or stronger."), value: studio.bind(\.saturation), range: Design.strongRange, percent: true, reset: design.saturation == 1 ? nil : { studio.change { $0.saturation = 1 } })
+                        Amount(title: L("Contrast"), help: L("Makes the difference between light and dark smaller or larger."), value: studio.bind(\.contrast), range: Design.contrastRange, percent: true, reset: design.contrast == 1 ? nil : { studio.change { $0.contrast = 1 } })
                     }
                 }
             }
         }
         if !library.images.isEmpty { YourImages(studio: studio, library: library, chosen: layer.map { design.layers[$0].kind == .image ? design.layers[$0].image : "" } ?? (design.content == .image ? design.image : nil)) }
         Panel {
-            Button { studio.findOnline() } label: { Label(L("Find a ready-made icon…"), systemImage: "globe") }
+            Button { studio.findOnline() } label: { Label(L("Find a ready-made icon…"), systemImage: "globe") }.explained(L("Opens a website with icons in your browser."))
             OfflineNotice(.other(en: "Finding icons online works again once you are online.", nl: "Online iconen zoeken lukt weer zodra je online bent."), dutch: NuvikoFamily.isDutch)
             Note(target.isCreator ? L("Opens macosicons.com. Download an icon you like and drag it to Ikooniko.") : L("Opens macosicons.com. The name is already copied: press ⌘V in the search field. Then download an icon and drag it to Ikooniko."))
-            Button { studio.tab = .themes } label: { Label(L("Get a whole icon pack…"), systemImage: "square.grid.3x3") }
+            Button { studio.showPacks() } label: { Label(L("Get a whole icon pack…"), systemImage: "square.grid.3x3") }.explained(L("Goes to Themes, where you can download packs of others."))
         }
     }
 }
@@ -508,26 +508,28 @@ private struct YourImages: View {
 struct More<Content: View>: View {
     let key: String
     @ObservedObject var studio: Studio
-    let title: String?
+    let title: String?, help: String?
+    /// Stays open, because something in it is busy.
+    let isForced: Bool
     @ViewBuilder let content: Content
     @Environment(\.style) private var style
 
-    init(_ key: String, _ studio: Studio, title: String? = nil, @ViewBuilder content: () -> Content) {
-        (self.key, self.studio, self.title) = (key, studio, title)
+    init(_ key: String, _ studio: Studio, title: String? = nil, help: String? = nil, isForced: Bool = false, @ViewBuilder content: () -> Content) {
+        (self.key, self.studio, self.title, self.help, self.isForced) = (key, studio, title, help, isForced)
         self.content = content()
     }
 
     var body: some View {
-        let isOpen = studio.opened.contains(key)
+        let isOpen = isForced || studio.opened.contains(key)
         Button { if isOpen { studio.opened.remove(key) } else { studio.opened.insert(key) } } label: {
             HStack(spacing: 5) {
                 Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).rotationEffect(.degrees(isOpen ? 90 : 0))
-                Text(title ?? (isOpen ? L("Fewer options") : L("More options"))).font(.system(size: title == nil ? 12 : 13, weight: title == nil ? .regular : .semibold))
+                if let title { Text(title).familyHeading(14).multilineTextAlignment(.leading) } else { Text(isOpen ? L("Fewer options") : L("More options")).font(.system(size: 12)) }
                 Spacer()
             }
-            .foregroundColor(title == nil ? .quiet : style.quiet).contentShape(Rectangle())
+            .foregroundColor(title == nil ? .quiet : .primary).contentShape(Rectangle())
         }
-        .buttonStyle(.plain).explained(L("Opens or closes this part. Nothing changes on your icon."))
+        .buttonStyle(.plain).explained(help ?? L("Opens or closes this part. Nothing changes on your icon."))
         if isOpen { content }
     }
 }
@@ -604,47 +606,47 @@ private struct ShapePage: View {
     var body: some View {
         let design = studio.current
         Panel {
-            Row(L("Kind")) {
+            Row(L("Kind"), help: L("Whether the icon is a tile, like an app, or a folder.")) {
                 Picker(L("Kind"), selection: Binding(get: { design.base }, set: { new in studio.change { $0.choose(base: new) } })) {
                     Text(L("Icon")).tag(Design.Base.tile)
                     Text(L("Folder")).tag(Design.Base.folder)
                 }
                 .pickerStyle(.segmented).fixedSize()
             }
-            if design.base == .tile { MenuRow(L("Shape"), studio.bind(\.shape), Design.Shape.allCases.map { ($0, $0.title) }) }
-            if design.base == .tile, design.shape == .rounded { Amount(title: L("Rounding"), value: studio.bind(\.corner), range: Design.cornerRange, percent: true, reset: design.corner == 0.13 ? nil : { studio.change { $0.corner = 0.13 } }) }
+            if design.base == .tile { MenuRow(L("Shape"), help: L("The outline of the icon."), studio.bind(\.shape), Design.Shape.allCases.map { ($0, $0.title) }) }
+            if design.base == .tile, design.shape == .rounded { Amount(title: L("Rounding"), help: L("How round the corners of the icon are."), value: studio.bind(\.corner), range: Design.cornerRange, percent: true, reset: design.corner == 0.13 ? nil : { studio.change { $0.corner = 0.13 } }) }
         }
         Panel {
-            MenuRow(design.base == .folder ? L("Colour of the folder") : L("Background"), Binding(get: { design.fill }, set: { new in studio.change { $0.choose(fill: new) } }), Design.Fill.allCases.map { ($0, $0.title) })
-            if design.fill != .none { ColourRow(title: L("Colour"), hex: studio.bind(\.colour), choices: colours) }
+            MenuRow(design.base == .folder ? L("Colour of the folder") : L("Background"), help: L("What fills it: its own colour, one colour, or a gradient."), Binding(get: { design.fill }, set: { new in studio.change { $0.choose(fill: new) } }), Design.Fill.allCases.map { ($0, $0.title) })
+            if design.fill != .none { ColourRow(title: L("Colour"), help: L("The colour of this part of the icon."), hex: studio.bind(\.colour), choices: colours) }
             if design.fill == .gradient {
-                ColourRow(title: L("Second colour"), hex: studio.bind(\.colour2), choices: colours)
-                SwitchRow(L("Third colour"), Binding(get: { !design.colour3.isEmpty }, set: { on in studio.change { $0.colour3 = on ? "#FF7DB4" : "" } }))
-                if !design.colour3.isEmpty { ColourRow(title: L("Colour in the middle"), hex: studio.bind(\.colour3), choices: colours) }
-                MenuRow(L("Kind of gradient"), studio.bind(\.blend), Design.Blend.allCases.map { ($0, $0.title) })
-                if design.blend != .round { Amount(title: L("Direction"), value: studio.bind(\.angle), range: Design.turnRange, reset: design.angle == 0 ? nil : { studio.change { $0.angle = 0 } }) }
+                ColourRow(title: L("Second colour"), help: L("The colour at the end of the gradient."), hex: studio.bind(\.colour2), choices: colours)
+                SwitchRow(L("Third colour"), help: L("Adds a colour in the middle of the gradient."), Binding(get: { !design.colour3.isEmpty }, set: { on in studio.change { $0.colour3 = on ? "#FF7DB4" : "" } }))
+                if !design.colour3.isEmpty { ColourRow(title: L("Colour in the middle"), help: L("The colour in the middle of the gradient."), hex: studio.bind(\.colour3), choices: colours) }
+                MenuRow(L("Kind of gradient"), help: L("How the colours run: straight, from the middle, or around."), studio.bind(\.blend), Design.Blend.allCases.map { ($0, $0.title) })
+                if design.blend != .round { Amount(title: L("Direction"), help: L("Turns the direction in which the colours run."), value: studio.bind(\.angle), range: Design.turnRange, reset: design.angle == 0 ? nil : { studio.change { $0.angle = 0 } }) }
             }
             if design.fill != .none || design.base == .folder {
-                MenuRow(L("Pattern"), studio.bind(\.pattern), Design.Pattern.allCases.map { ($0, $0.title) })
+                MenuRow(L("Pattern"), help: L("Draws dots, stripes or another pattern over the background."), studio.bind(\.pattern), Design.Pattern.allCases.map { ($0, $0.title) })
                 if design.pattern != .none {
-                    ColourRow(title: L("Colour of the pattern"), hex: studio.bind(\.patternColour), choices: colours)
-                    Amount(title: L("Strength"), value: studio.bind(\.patternStrength), range: 0...1, percent: true, reset: design.patternStrength == 0.25 ? nil : { studio.change { $0.patternStrength = 0.25 } })
-                    Amount(title: L("Size"), value: studio.bind(\.patternSize), range: Design.patternRange, percent: true, reset: design.patternSize == 0.1 ? nil : { studio.change { $0.patternSize = 0.1 } })
+                    ColourRow(title: L("Colour of the pattern"), help: L("The colour of the dots, stripes or lines."), hex: studio.bind(\.patternColour), choices: colours)
+                    Amount(title: L("Strength"), help: L("How clearly you see the pattern."), value: studio.bind(\.patternStrength), range: 0...1, percent: true, reset: design.patternStrength == 0.25 ? nil : { studio.change { $0.patternStrength = 0.25 } })
+                    Amount(title: L("Size"), help: L("How large the pattern is."), value: studio.bind(\.patternSize), range: Design.patternRange, percent: true, reset: design.patternSize == 0.1 ? nil : { studio.change { $0.patternSize = 0.1 } })
                 }
             }
             if design.fill != .none, design.base == .tile {
                 More("background", studio) {
-                    Amount(title: L("Opacity"), value: studio.bind(\.fillOpacity), range: 0...1, percent: true, reset: design.fillOpacity == 1 ? nil : { studio.change { $0.fillOpacity = 1 } })
-                    Amount(title: L("Shadow below the icon"), value: studio.bind(\.lift), range: 0...1, percent: true, reset: design.lift == 0.3 ? nil : { studio.change { $0.lift = 0.3 } })
+                    Amount(title: L("Opacity"), help: L("How solid it is. Lower lets more shine through."), value: studio.bind(\.fillOpacity), range: 0...1, percent: true, reset: design.fillOpacity == 1 ? nil : { studio.change { $0.fillOpacity = 1 } })
+                    Amount(title: L("Shadow below the icon"), help: L("Puts a soft shadow below the whole icon."), value: studio.bind(\.lift), range: 0...1, percent: true, reset: design.lift == 0.3 ? nil : { studio.change { $0.lift = 0.3 } })
                 }
             }
         }
         Panel {
-            if design.base == .tile, design.shape != .free { Amount(title: L("Relief"), value: studio.bind(\.depth), range: 0...1, percent: true, reset: design.depth == 0 ? nil : { studio.change { $0.depth = 0 } }) }
-            Amount(title: L("Gloss"), value: studio.bind(\.gloss), range: 0...1, percent: true, reset: design.gloss == 0 ? nil : { studio.change { $0.gloss = 0 } })
+            if design.base == .tile, design.shape != .free { Amount(title: L("Relief"), help: L("Makes the icon look thick, with light on its upper edge."), value: studio.bind(\.depth), range: 0...1, percent: true, reset: design.depth == 0 ? nil : { studio.change { $0.depth = 0 } }) }
+            Amount(title: L("Gloss"), help: L("Adds a shine on the upper half."), value: studio.bind(\.gloss), range: 0...1, percent: true, reset: design.gloss == 0 ? nil : { studio.change { $0.gloss = 0 } })
             if design.base == .tile, design.shape != .free {
-                Amount(title: L("Border"), value: studio.bind(\.border), range: Design.borderRange, percent: true, reset: design.border == 0 ? nil : { studio.change { $0.border = 0 } })
-                if design.border > 0 { ColourRow(title: L("Colour of the border"), hex: studio.bind(\.borderColour), choices: colours) }
+                Amount(title: L("Border"), help: L("Draws a line along the edge of the icon."), value: studio.bind(\.border), range: Design.borderRange, percent: true, reset: design.border == 0 ? nil : { studio.change { $0.border = 0 } })
+                if design.border > 0 { ColourRow(title: L("Colour of the border"), help: L("The colour of that line."), hex: studio.bind(\.borderColour), choices: colours) }
             } else if design.base == .tile { Note(L("Choose a shape to add a border.")) }
         }
     }
@@ -659,25 +661,25 @@ private struct BadgePage: View {
     var body: some View {
         let design = studio.current
         Panel {
-            MenuRow(L("Badge"), studio.bind(\.badge), Design.Badge.allCases.map { ($0, $0.title) })
+            MenuRow(L("Badge"), help: L("Puts a small round mark in a corner of the icon."), studio.bind(\.badge), Design.Badge.allCases.map { ($0, $0.title) })
             if design.badge == .none { Note(L("A small round mark on the icon, to recognise a project or client for instance.")) }
             if design.badge == .symbol {
-                Row(L("Symbol")) {
+                Row(L("Symbol"), help: L("Opens a list with symbols to choose from.")) {
                     Button { symbolsOpen = true } label: { Image(systemName: design.badgeSymbol).frame(width: 40) }.accessibilityLabel(L("Choose a symbol"))
                         .popover(isPresented: $symbolsOpen, arrowEdge: .leading) { SymbolPicker(symbol: studio.bind(\.badgeSymbol)) }
                 }
             }
-            if design.badge == .text { Row(L("Emoji or text")) { EmojiField(text: studio.bind(\.badgeText), most: 4) } }
+            if design.badge == .text { Row(L("Emoji or text"), help: L("Type a few letters or an emoji; it appears on the icon right away.")) { EmojiField(text: studio.bind(\.badgeText), most: 4) } }
         }
         if design.badge != .none {
             Panel {
-                MenuRow(L("Shape"), studio.bind(\.badgePlate), Design.Plate.allCases.map { ($0, $0.title) })
-                if design.badgePlate != .none { ColourRow(title: L("Colour"), hex: studio.bind(\.badgeColour), choices: Palette.ink) }
-                ColourRow(title: L("Colour of the sign"), hex: studio.bind(\.badgeInk), choices: Palette.ink)
+                MenuRow(L("Shape"), help: L("The shape behind the sign of the badge."), studio.bind(\.badgePlate), Design.Plate.allCases.map { ($0, $0.title) })
+                if design.badgePlate != .none { ColourRow(title: L("Colour"), help: L("The colour of this part of the icon."), hex: studio.bind(\.badgeColour), choices: Palette.ink) }
+                ColourRow(title: L("Colour of the sign"), help: L("The colour of the symbol or text in the badge."), hex: studio.bind(\.badgeInk), choices: Palette.ink)
             }
             Panel {
-                MenuRow(L("Corner"), studio.bind(\.badgeCorner), Design.Corner.allCases.map { ($0, $0.title) })
-                Amount(title: L("Size"), value: studio.bind(\.badgeSize), range: Design.badgeRange, percent: true)
+                MenuRow(L("Corner"), help: L("The corner of the icon where the badge is."), studio.bind(\.badgeCorner), Design.Corner.allCases.map { ($0, $0.title) })
+                Amount(title: L("Size"), help: L("How large it is on the icon."), value: studio.bind(\.badgeSize), range: Design.badgeRange, percent: true)
             }
         }
     }

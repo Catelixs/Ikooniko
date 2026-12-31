@@ -388,6 +388,8 @@ enum Snapshots {
             ("online-folders", { studio.tab = .folders }),
             ("look", { studio.forgetDrafts(); studio.tab = .look }),
             ("settings", { settings.change { $0.developerMode = true }; studio.tab = .settings }),
+            ("settings-more", { if let one = Setting.find("developer").first { studio.show(one) } }),
+            ("themes-packs", { studio.changing = nil; studio.showPacks() }),
             ("inspector", { studio.tab = .inspector }),
             ("history", { Log.add(.change, "Nieuw icoon: Test", "/Applications/Test.app"); Log.add(.error, "Test", "Test"); studio.tab = .history }),
             ("tests", { studio.tab = .tests }),
@@ -557,7 +559,7 @@ enum Stress {
         func reopen(_ step: Int) { close(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { app.openWindow() } }
         let steps: [(@escaping () -> Void) -> Void] = [
             { next in wait(4, "started", next) },
-            { next in again(100, 0.05, { studio.tab = Tab.forEveryone[$0 % 7] }, then: { wait(1, "100 pages", next) }) },
+            { next in again(100, 0.05, { studio.tab = Tab.forEveryone[$0 % Tab.forEveryone.count] }, then: { wait(1, "100 pages", next) }) },
             { next in
                 studio.tab = .apps
                 again(100, 0.02, { step in

@@ -12,6 +12,7 @@ struct Panel<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(style.shape().fill(Color(nsColor: style.box)))
             .overlay(style.shape().strokeBorder(Color(nsColor: style.border), lineWidth: 1))
+            .environment(\.isOnPanel, true)
     }
 }
 
@@ -50,13 +51,14 @@ struct SettingsGroup<Content: View>: View {
 struct SettingTitle: View {
     let title: String
     let reset: (() -> Void)?
+    @Environment(\.style) private var style
 
     var body: some View {
         HStack(spacing: 2) {
             Text(title)
             // Always there: a slider that is being dragged must not get other views around it.
             Button { reset?() } label: {
-                Image(systemName: "arrow.counterclockwise").font(.system(size: 10, weight: .semibold)).foregroundColor(.accentColor).frame(width: 18, height: 16).contentShape(Rectangle())
+                Image(systemName: "arrow.counterclockwise").font(.system(size: 10, weight: .semibold)).foregroundColor(style.accentColor).frame(width: 18, height: 16).contentShape(Rectangle())
             }
             .buttonStyle(.plain).opacity(reset == nil ? 0 : 1).disabled(reset == nil).accessibilityHidden(reset == nil)
             .help(L("Back to the standard")).accessibilityLabel(L("%@: back to the standard", title))
@@ -67,52 +69,55 @@ struct SettingTitle: View {
 /// Text on the left, a control on the right.
 struct Row<Control: View>: View {
     let title: String
+    /// What it does, while the mouse is on it.
+    let help: String?
     let reset: (() -> Void)?
     @ViewBuilder let control: Control
 
-    init(_ title: String, reset: (() -> Void)? = nil, @ViewBuilder control: () -> Control) {
-        (self.title, self.reset) = (title, reset)
+    init(_ title: String, help: String? = nil, reset: (() -> Void)? = nil, @ViewBuilder control: () -> Control) {
+        (self.title, self.help, self.reset) = (title, help, reset)
         self.control = control()
     }
 
     var body: some View {
-        HStack(spacing: 6) { SettingTitle(title: title, reset: reset); Spacer(minLength: 8); control.labelsHidden() }.frame(minHeight: 22).modifier(Spot(title: title))
+        HStack(spacing: 6) { SettingTitle(title: title, reset: reset); Spacer(minLength: 8); control.labelsHidden() }.frame(minHeight: 22).contentShape(Rectangle()).explained(help).modifier(Spot(title: title))
     }
 }
 
+/// A switch, a choice and a slider always say what they do: `help` cannot be left out.
 struct SwitchRow: View {
-    let title: String
+    let title: String, help: String
     let reset: (() -> Void)?
     @Binding var isOn: Bool
 
-    init(_ title: String, _ isOn: Binding<Bool>, reset: (() -> Void)? = nil) {
-        (self.title, self.reset) = (title, reset)
+    init(_ title: String, help: String, _ isOn: Binding<Bool>, reset: (() -> Void)? = nil) {
+        (self.title, self.help, self.reset) = (title, help, reset)
         _isOn = isOn
     }
 
     var body: some View {
-        Row(title, reset: reset) { Toggle(title, isOn: $isOn).toggleStyle(.switch).controlSize(.small) }
+        Row(title, help: help, reset: reset) { Toggle(title, isOn: $isOn).toggleStyle(.switch).controlSize(.small) }
     }
 }
 
 struct MenuRow<Value: Hashable>: View {
-    let title: String
+    let title: String, help: String
     @Binding var selection: Value
     let options: [(Value, String)]
 
-    init(_ title: String, _ selection: Binding<Value>, _ options: [(Value, String)]) {
-        (self.title, self.options) = (title, options)
+    init(_ title: String, help: String, _ selection: Binding<Value>, _ options: [(Value, String)]) {
+        (self.title, self.help, self.options) = (title, help, options)
         _selection = selection
     }
 
     var body: some View {
-        Row(title) { Picker(title, selection: $selection) { ForEach(options, id: \.0) { Text($0.1).tag($0.0) } }.fixedSize() }
+        Row(title, help: help) { Picker(title, selection: $selection) { ForEach(options, id: \.0) { Text($0.1).tag($0.0) } }.fixedSize() }
     }
 }
 
 /// A slider with a number that can also be typed.
 struct Amount: View {
-    let title: String
+    let title: String, help: String
     @Binding var value: Double
     let range: ClosedRange<Double>
     var percent = false
@@ -131,6 +136,7 @@ struct Amount: View {
             Slider(value: Binding(get: { inside(value) }, set: { value = rounded($0) }), in: range)
                 .labelsHidden().controlSize(.small).accessibilityLabel(title)
         }
+        .contentShape(Rectangle()).explained(help)
     }
 
     private var factor: Double { percent ? 100 : 1 }
@@ -176,12 +182,20 @@ struct Swatch: View {
 /// A small explanation.
 struct Note: View {
     let text: String
+    @Environment(\.style) private var style
+    @Environment(\.isOnPanel) private var isOnPanel
     init(_ text: String) { self.text = text }
-    var body: some View { Text(text).font(.system(size: 12)).foregroundColor(.quiet).fixedSize(horizontal: false, vertical: true) }
+    var body: some View { Text(text).font(.system(size: 12)).foregroundColor(isOnPanel ? .quiet : style.quiet).fixedSize(horizontal: false, vertical: true) }
 }
 
 private struct NarrowKey: EnvironmentKey { static let defaultValue = false }
+private struct PanelKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
+    /// Inside a panel grey letters can be read on every theme; straight on the window not always.
+    var isOnPanel: Bool {
+        get { self[PanelKey.self] }
+        set { self[PanelKey.self] = newValue }
+    }
     /// The window is small: less space around things, and pictures without words where that is clear enough.
     var isNarrow: Bool {
         get { self[NarrowKey.self] }
@@ -243,14 +257,14 @@ struct OwnColours: View {
 
 /// A colour with ready-made choices and one of your own.
 struct ColourRow: View {
-    let title: String
+    let title: String, help: String
     @Binding var hex: String
     var choices: [String] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Row(title) {
-                ColorPicker(title, selection: Binding(get: { Color(hex: hex) }, set: { hex = NSColor($0).hex }), supportsOpacity: false).labelsHidden().help(L("Own colour"))
+            Row(title, help: help) {
+                ColorPicker(title, selection: Binding(get: { Color(hex: hex) }, set: { hex = NSColor($0).hex }), supportsOpacity: false).labelsHidden()
             }
             if !choices.isEmpty {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 9), spacing: 4) {

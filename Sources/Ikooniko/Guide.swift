@@ -73,7 +73,7 @@ struct GuideView: View {
                 .padding(18)
             }
             .background(ThemeBackground(style: style))
-            .environment(\.style, style).tint(style.accentColor)
+            .environment(\.style, style).familyLook(style.family).tint(style.accentColor)
             .onAppear { if let opened { reader.scrollTo(opened, anchor: .top) } }
         }
     }

@@ -90,19 +90,19 @@ struct MainView: View {
                 Button(L("OK")) { library.showsRemoved = false }.controlSize(.small)
             } else if !library.waiting.isEmpty {
                 Text(L("Icons removed by an update: %d", library.waiting.count)).foregroundColor(style.notice)
-                Button(L("Put back…")) { Task { await library.reapply(quietly: false) } }.controlSize(.small)
+                Button(L("Put back…")) { Task { await library.reapply(quietly: false) } }.controlSize(.small).explained(L("Puts your icons back that an update removed."))
             } else if library.suggestsDock {
                 Text(L("Done! Does the Dock still show the old icon?"))
-                Button(L("Restart the Dock")) { Library.restartDock() }.controlSize(.small)
+                Button(L("Restart the Dock")) { Library.restartDock() }.controlSize(.small).explained(L("Starts the Dock again so it shows the new icons. Your Dock is gone for a moment."))
                 Button(L("Not needed")) { library.suggestsDock = false }.controlSize(.small)
             } else if !joining.waiting.isEmpty {
                 let text = joining.waiting.count == 1 ? L("New: %@. Same style as your other apps?", joining.waiting[0].target.name) : L("New apps: %d. Same style as your other apps?", joining.waiting.count)
                 Text(text).lineLimit(1).help(text)
-                Button(L("Show it")) { joining.join() }.controlSize(.small)
+                Button(L("Show it")) { joining.join() }.controlSize(.small).explained(L("Gives it the style in the window first. Nothing changes until you click Apply."))
                 Button(L("Not needed")) { joining.dismiss() }.controlSize(.small)
             } else if let count = rematch {
                 Text(L("You have another wallpaper. Icons that can match it: %d", count))
-                Button(L("Match again")) { studio.matchAgain() }.controlSize(.small)
+                Button(L("Match again")) { studio.matchAgain() }.controlSize(.small).explained(L("Gives those icons the colours of your new wallpaper. Nothing changes until you click Apply."))
                 Button(L("Not needed")) { backdrop.isQuiet = true }.controlSize(.small)
             } else {
                 // The title says it already.
@@ -123,7 +123,7 @@ struct MainView: View {
                         .explained(L("Puts every new icon on your Mac. With Original you always get the old one back."))
                 }
             } else if studio.tab == .themes {
-                Button { studio.askPack() } label: { Label(L("Open a theme…"), systemImage: "square.and.arrow.down") }
+                Button { studio.askPack() } label: { Label(L("Open a theme…"), systemImage: "square.and.arrow.down") }.explained(L("Opens a theme file of yourself or someone else."))
             }
         }
         .controlSize(.large)
@@ -170,7 +170,7 @@ private struct Sidebar: View {
     private func item(_ tab: Tab) -> some View {
         // Changes that still have to be applied.
         let count = tab == .apps || tab == .folders ? studio.draftTargets.filter { $0.isFolder == (tab == .folders) }.count : 0
-        return row(tab.title, tab.symbol, isOn: studio.tab == tab, count: count, help: tab.about.isEmpty ? nil : tab.about) { studio.query = ""; studio.tab = tab }
+        return row(tab.title, tab.symbol, isOn: studio.tab == tab || tab == .settings && studio.tab == .look, count: count, help: tab.about.isEmpty ? nil : tab.about) { studio.query = ""; studio.tab = tab }
     }
 
     private func row(_ title: String, _ symbol: String, isOn: Bool, count: Int, help: String?, _ action: @escaping () -> Void) -> some View {
@@ -214,7 +214,7 @@ struct PermissionSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Image(systemName: replaced ? "arrow.clockwise.circle.fill" : "hand.raised.circle.fill").font(.system(size: 34)).foregroundColor(style.accentColor)
-                Text(replaced ? L("Ikooniko has to start again") : L("Your Mac wants your permission first")).font(.system(size: 18, weight: .bold))
+                Text(replaced ? L("Ikooniko has to start again") : L("Your Mac wants your permission first")).familyHeading(18)
             }
             if replaced {
                 Text(L("There is a new version of Ikooniko in place of this one. After a restart everything works again; your changes stay.")).fixedSize(horizontal: false, vertical: true)
@@ -313,71 +313,75 @@ struct SettingsPage: View {
         Searchable(studio: studio) {
             VStack(spacing: 18) {
                 SettingsGroup(L("General")) {
-                    MenuRow(L("Light or dark"), Binding(get: { settings.values.uiAppearance }, set: { new in settings.change { $0.uiAppearance = new } }), UIAppearance.allCases.map { ($0, $0.title) })
-                    MenuRow(L("Language"), Binding(get: { settings.values.language }, set: { new in settings.change { $0.language = new } }), [("system", L("Like my Mac")), ("en", "English"), ("nl", "Nederlands")])
-                    SwitchRow(L("Open at login"), Binding(get: { opensAtLogin }, set: { on in
+                    MenuRow(L("Light or dark"), help: L("Makes the window light or dark, or lets it follow your Mac."), Binding(get: { settings.values.uiAppearance }, set: { new in settings.change { $0.uiAppearance = new } }), UIAppearance.allCases.map { ($0, $0.title) })
+                    MenuRow(L("Language"), help: L("The language of Ikooniko. Your other apps stay as they are."), Binding(get: { settings.values.language }, set: { new in settings.change { $0.language = new } }), [("system", L("Like my Mac")), ("en", "English"), ("nl", "Nederlands")])
+                    SwitchRow(L("Open at login"), help: L("Starts Ikooniko out of sight when you log in, so your icons come back after updates."), Binding(get: { opensAtLogin }, set: { on in
                         LoginItem.set(on)
                         opensAtLogin = LoginItem.isOn
                     }))
-                    SwitchRow(L("Icon in the menu bar"), Binding(get: { settings.values.staysInMenuBar }, set: { on in settings.change { $0.staysInMenuBar = on } }))
+                    SwitchRow(L("Icon in the menu bar"), help: L("Puts a small folder at the top of your screen, to open Ikooniko quickly."), Binding(get: { settings.values.staysInMenuBar }, set: { on in settings.change { $0.staysInMenuBar = on } }))
                     Note(L("Without it, Ikooniko is only in the Dock while its window is open."))
-                    SwitchRow(L("Notifications"), Binding(get: { settings.values.notifies }, set: notify))
+                    SwitchRow(L("Notifications"), help: L("Sends a message when icons were put back, or when one needs you."), Binding(get: { settings.values.notifies }, set: notify))
                     if isRefused {
-                        Row(L("macOS does not allow notifications of Ikooniko")) { Button(L("Open System Settings")) { Notices.openSettings() } }
+                        Row(L("macOS does not allow notifications of Ikooniko"), help: L("Opens the page of macOS where you allow notifications.")) { Button(L("Open System Settings")) { Notices.openSettings() } }
                     } else { Note(L("Only when icons were put back after an update, or when one needs you.")) }
                 }
                 SettingsGroup(L("Your icons")) {
                     let count = library.applied.count, lost = lost
-                    Row(count == 0 ? L("No icons changed yet") : lost == 0 ? L("All icons are in place: %d", count) : L("Icons that are gone: %d", lost)) {
+                    Row(count == 0 ? L("No icons changed yet") : lost == 0 ? L("All icons are in place: %d", count) : L("Icons that are gone: %d", lost), help: L("Looks whether every icon is still where Ikooniko put it.")) {
                         if lost > 0 { Button(L("Put back…")) { Task { @MainActor in await library.reapply(quietly: false); look() } }.disabled(studio.isBusy) } else if count > 0 { Button(L("Check now")) { look() } }
                     }
-                    MenuRow(L("Apps that a theme has no icon for"), Binding(get: { settings.values.fills }, set: { new in settings.change { $0.fills = new } }), Filling.allCases.map { ($0, $0.title) })
-                    MenuRow(L("New apps, when you use a theme"), Binding(get: { settings.values.joins }, set: { new in settings.change { $0.joins = new } }), Joining.Way.allCases.map { ($0, $0.title) })
+                    MenuRow(L("Apps that a theme has no icon for"), help: L("What happens when a theme misses an app: ask you, make a matching icon, or leave it."), Binding(get: { settings.values.fills }, set: { new in settings.change { $0.fills = new } }), Filling.allCases.map { ($0, $0.title) })
+                    MenuRow(L("New apps, when you use a theme"), help: L("What happens when you install an app while your icons have one style."), Binding(get: { settings.values.joins }, set: { new in settings.change { $0.joins = new } }), Joining.Way.allCases.map { ($0, $0.title) })
                     Note(L("A new app can get the same style as your other apps. Apps that need your password always wait for you."))
-                    SwitchRow(L("Put icons back after updates"), Binding(get: { settings.values.reapplies }, set: { on in settings.change { $0.reapplies = on } }))
+                    SwitchRow(L("Put icons back after updates"), help: L("Puts your icon back when an update of an app removes it."), Binding(get: { settings.values.reapplies }, set: { on in settings.change { $0.reapplies = on } }))
                     Note(L("An update of an app brings its own icon back. Ikooniko notices this and puts yours back. For that it keeps running out of sight when you close the window; Quit Ikooniko stops it."))
-                    Row(L("You still see an old icon")) { Button(L("Restart the Dock")) { Library.restartDock() } }
-                    Row(L("Changing apps is not allowed")) { Button(L("Open System Settings")) { Permission.open() } }
-                    Row(L("Back to how it was")) { Button(L("Restore everything…")) { asksRestore = true }.disabled(library.applied.isEmpty || studio.isBusy) }
+                    Row(L("You still see an old icon"), help: L("Starts the Dock again so it shows the new icons. Your Dock is gone for a moment.")) { Button(L("Restart the Dock")) { Library.restartDock() } }
+                    Row(L("Changing apps is not allowed"), help: L("Opens the page of macOS where you allow Ikooniko to change icons.")) { Button(L("Open System Settings")) { Permission.open() } }
                 }
                 SettingsGroup(L("Icons that change by themselves")) {
                     let values = settings.values
-                    MenuRow(L("Change by themselves"), Binding(get: { values.follows }, set: { new in settings.change { $0.follows = new } }), Follow.Kind.allCases.map { ($0, $0.title) })
+                    MenuRow(L("Change by themselves"), help: L("Lets your icons follow your wallpaper, or light and dark. Off: they only change when you click Apply."), Binding(get: { values.follows }, set: { new in settings.change { $0.follows = new } }), Follow.Kind.allCases.map { ($0, $0.title) })
                     switch values.follows {
                     case .nothing: Note(L("Off: your icons only change when you click Apply."))
                     case .wallpaper: Note(L("Icons that you matched get the colours of your new wallpaper, at most every half hour."))
                     case .appearance:
-                        MenuRow(L("Theme when light"), Binding(get: { values.lightPack }, set: { new in settings.change { $0.lightPack = new } }), themes(values.lightPack))
-                        MenuRow(L("Theme when dark"), Binding(get: { values.darkPack }, set: { new in settings.change { $0.darkPack = new } }), themes(values.darkPack))
-                        Row(L("Put the theme of now on your Mac")) { Button(L("Try it first")) { if let pack = Follow.pack(Follow.isDark ? values.darkPack : values.lightPack) { studio.tryOut(pack) } } }
+                        MenuRow(L("Theme when light"), help: L("The theme your icons get when your Mac turns light."), Binding(get: { values.lightPack }, set: { new in settings.change { $0.lightPack = new } }), themes(values.lightPack))
+                        MenuRow(L("Theme when dark"), help: L("The theme your icons get when your Mac turns dark."), Binding(get: { values.darkPack }, set: { new in settings.change { $0.darkPack = new } }), themes(values.darkPack))
+                        Row(L("Put the theme of now on your Mac"), help: L("Shows the theme on your icons first. Nothing changes until you click Apply.")) { Button(L("Try it first")) { if let pack = Follow.pack(Follow.isDark ? values.darkPack : values.lightPack) { studio.tryOut(pack) } } }
                         Note(L("Icons with one of these two themes change along when your Mac turns light or dark."))
                     }
                     if values.follows != .nothing { Note(L("Your Dock disappears for a moment then. Icons you made yourself, and apps that need your password, stay as they are. For this Ikooniko keeps running out of sight.")) }
                 }
-                SettingsGroup(L("Backup")) {
-                    Row(L("Keep everything in one file")) { Button(L("Save…")) { studio.askBackup() } }
-                    Row(L("Put a backup back")) { Button(L("Choose…")) { studio.askReadBackup() } }
-                    Note(L("With your settings, library, themes and which icon goes where. Handy for a new Mac. Your icons first wait until you click Apply."))
-                }
                 SettingsGroup(L("The family")) {
                     if NuvikoFamily.nuvikoPlace != nil {
-                        Row(L("All apps in one place")) { Button(L("Open Nuviko")) { NuvikoFamily.openNuviko() } }
+                        Row(L("All apps in one place"), help: L("Opens Nuviko, where you find all apps of the family.")) { Button(L("Open Nuviko")) { NuvikoFamily.openNuviko() } }
                         Note(L("Nuviko updates Ikooniko and the other apps, and gives them all the same style."))
                     } else {
-                        Row(L("More apps in the same style")) { Button(L("Show them…")) { NuvikoFamily.openNuviko() } }
+                        Row(L("More apps in the same style"), help: L("Shows the other free apps of the family.")) { Button(L("Show them…")) { NuvikoFamily.openNuviko() } }
                     }
                 }
                 SettingsGroup(L("Privacy")) {
                     Note(L("No account, no ads, no tracking. Your images and settings stay on this Mac. Ikooniko only goes online to look for a new version, which you can turn off below, and to get an icon pack, or examples of it, when you ask for one."))
-                    Row(L("Your images and settings")) { Button(L("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([AppInfo.support]) } }
+                    Row(L("Your images and settings"), help: L("Shows the folder in Finder where Ikooniko keeps everything.")) { Button(L("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([AppInfo.support]) } }
                 }
                 SettingsGroup(L("About")) {
-                    Row(L("Help with everything")) { Button(L("Open the guide")) { GuideWindow.shared.open() } }
-                    Row(L("How it works")) { Button(L("Show me around")) { Tour.shared.start() } }
+                    Row(L("Help with everything"), help: L("Opens the guide, with short answers to common questions.")) { Button(L("Open the guide")) { GuideWindow.shared.open() } }
+                    Row(L("How it works"), help: L("Walks you through the window in less than a minute.")) { Button(L("Show me around")) { Tour.shared.start() } }
                     UpdateSettings()
                     Row(L("Ikooniko is free and stays free")) { CoffeeButton(dutch: NuvikoFamily.isDutch) }
-                    SwitchRow(L("Developer Mode"), Binding(get: { settings.values.developerMode }, set: { on in settings.change { $0.developerMode = on } }))
-                    Note(L("Adds technical details of apps, a history with errors, and tests to the sidebar. You do not need it to change icons."))
+                }
+                More("settings", studio, title: L("More settings"), help: L("A backup, everything back to how it was, and technical pages.")) {
+                    SettingsGroup(L("Backup")) {
+                        Row(L("Keep everything in one file"), help: L("Saves your settings, library, themes and icons in one file, at a place you choose.")) { Button(L("Save…")) { studio.askBackup() } }
+                        Row(L("Put a backup back"), help: L("Opens a file you saved before. Your icons first wait until you click Apply.")) { Button(L("Choose…")) { studio.askReadBackup() } }
+                        Note(L("With your settings, library, themes and which icon goes where. Handy for a new Mac. Your icons first wait until you click Apply."))
+                        Row(L("Back to how it was"), help: L("Gives every app and folder the icon back that it had before Ikooniko. Asks you first.")) { Button(L("Restore everything…")) { asksRestore = true }.disabled(library.applied.isEmpty || studio.isBusy) }
+                    }
+                    SettingsGroup(L("For developers")) {
+                        SwitchRow(L("Developer Mode"), help: L("Adds pages with technical details, a history and tests to the sidebar."), Binding(get: { settings.values.developerMode }, set: { on in settings.change { $0.developerMode = on } }))
+                        Note(L("Adds technical details of apps, a history with errors, and tests to the sidebar. You do not need it to change icons."))
+                    }
                 }
             }
             .frame(maxWidth: 560).padding(.vertical, 6).frame(maxWidth: .infinity)

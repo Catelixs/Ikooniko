@@ -55,12 +55,12 @@ Heb je een map een andere naam gegeven of verplaatst? Ikooniko vindt hem vanzelf
 <a id="search"></a>
 ## Een instelling of thema zoeken
 
-Druk op **⌘F**. Bij **Instellingen** en **App-stijl** zoek je in alle instellingen, ook met andere woorden: "doorzichtig" vindt **Panelen**. Klik op een resultaat en Ikooniko brengt je erheen. Bij **Thema's** zoek je in alle thema's, op naam of maker.
+Druk op **⌘F**. Bij **Instellingen**, met **App-stijl** naast **Algemeen**, zoek je in alle instellingen, ook met andere woorden: "doorzichtig" vindt **Panelen**. Klik op een resultaat en Ikooniko brengt je erheen. Bij **Thema's** zoek je in alle thema's, op naam of maker.
 
 <a id="match"></a>
 ## Iconen laten matchen met je achtergrond
 
-1. Kies een app of map en klik bij **Stijlen** op **Zoek een match**. Klik nog eens voor een ander idee.
+1. Kies een app of map en klik bij **Stijlen** → **Meer manieren** op **Zoek een match**. Klik nog eens voor een ander idee.
 2. Vind je het mooi? Met **Match alles** krijgt je hele Mac dezelfde stijl. Er verandert pas iets als je op **Pas toe** klikt.
 
 - **Andere achtergrond?** Als je Ikooniko opent, vraagt het onderin of je opnieuw wilt matchen.
@@ -81,13 +81,13 @@ Druk op **⌘F**. Bij **Instellingen** en **App-stijl** zoek je in alle instelli
 <a id="signs"></a>
 ## Een passend teken op je mappen
 
-Kies je mappen en klik bij **Stijlen** op **Passend teken**. Ikooniko kijkt naar de naam: Muziek krijgt een noot, School een afstudeerhoed. Een map met een eigen plaatje blijft zoals hij is.
+Kies je mappen en klik bij **Stijlen** → **Meer manieren** op **Passend teken**. Ikooniko kijkt naar de naam: Muziek krijgt een noot, School een afstudeerhoed. Een map met een eigen plaatje blijft zoals hij is.
 
 <a id="colours"></a>
 ## Kleuren die in elkaar overlopen
 
 1. Kies meer dan één icoon. Voor je Dock: klik boven de lijst op **In het Dock** en druk op ⌘A.
-2. Klik bij **Stijlen** op **Regenboog**, of kies twee kleuren en klik op **Verdeel**.
+2. Klik bij **Stijlen** → **Meer manieren** op **Regenboog**, of kies twee kleuren en klik op **Verdeel**.
 
 Een icoon de stijl van een ander geven: klik er rechts op → **Kopieer stijl**, en daarna **Plak stijl** op de ander. ⌥⌘C en ⌥⌘V werken ook.
 
@@ -156,5 +156,5 @@ Een update van een app zet het eigen icoon terug. Ikooniko zet dat van jou er we
 ## Alles terug zoals het was
 
 - **Eén icoon:** kies de app of map en klik op **Origineel**.
-- **Een eerder icoon van jezelf:** kies het bij **Stijlen** → **Eerder gebruikt** en klik op **Pas toe**. Van elke app en map blijven de laatste vijf bewaard.
-- **Alles:** ga naar Instellingen → **Zet alles terug…**. Je stijlen en thema's blijven bewaard.
+- **Een eerder icoon van jezelf:** kies het bij **Stijlen** → **Meer manieren** → **Eerder gebruikt** en klik op **Pas toe**. Van elke app en map blijven de laatste vijf bewaard.
+- **Alles:** ga naar Instellingen → **Meer instellingen** → **Zet alles terug…**. Je stijlen en thema's blijven bewaard.

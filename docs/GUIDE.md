@@ -55,12 +55,12 @@ Did you rename or move a folder? Ikooniko finds it again by itself, with its ico
 <a id="search"></a>
 ## Finding a setting or a theme
 
-Press **⌘F**. In **Settings** and **App style** you search all settings, also with other words: "transparency" finds **Panels**. Click a result and Ikooniko takes you there. In **Themes** you search all themes, by name or maker.
+Press **⌘F**. In **Settings**, with **App style** next to **General**, you search all settings, also with other words: "transparency" finds **Panels**. Click a result and Ikooniko takes you there. In **Themes** you search all themes, by name or maker.
 
 <a id="match"></a>
 ## Matching icons with your wallpaper
 
-1. Choose an app or folder and click **Find match** under **Styles**. Click again for another idea.
+1. Choose an app or folder and click **Find match** under **Styles** → **More ways to change it**. Click again for another idea.
 2. Do you like it? **Match everything** gives your whole Mac the same style. Nothing changes until you click **Apply**.
 
 - **Another wallpaper?** When you open Ikooniko, it asks at the bottom whether you want to match again.
@@ -81,13 +81,13 @@ Press **⌘F**. In **Settings** and **App style** you search all settings, also 
 <a id="signs"></a>
 ## A fitting sign on your folders
 
-Choose your folders and click **Fitting sign** under **Styles**. Ikooniko looks at the name: Music gets a note, School a graduation cap. A folder with a picture of your own stays as it is.
+Choose your folders and click **Fitting sign** under **Styles** → **More ways to change it**. Ikooniko looks at the name: Music gets a note, School a graduation cap. A folder with a picture of your own stays as it is.
 
 <a id="colours"></a>
 ## One colour after another
 
 1. Choose more than one icon. For your Dock: click **In the Dock** above the list and press ⌘A.
-2. Click **Rainbow** under **Styles**, or choose two colours and click **Spread**.
+2. Click **Rainbow** under **Styles** → **More ways to change it**, or choose two colours and click **Spread**.
 
 To give one icon the style of another: right-click it → **Copy style**, and then **Paste style** on the other one. ⌥⌘C and ⌥⌘V work too.
 
@@ -156,5 +156,5 @@ An update of an app brings its own icon back. Ikooniko puts yours back. When tha
 ## Everything back to how it was
 
 - **One icon:** choose the app or folder and click **Original**.
-- **An earlier icon of your own:** choose it under **Styles** → **Used before** and click **Apply**. The last five of every app and folder are kept.
-- **Everything:** go to Settings → **Restore everything…**. Your styles and themes stay.
+- **An earlier icon of your own:** choose it under **Styles** → **More ways to change it** → **Used before** and click **Apply**. The last five of every app and folder are kept.
+- **Everything:** go to Settings → **More settings** → **Restore everything…**. Your styles and themes stay.

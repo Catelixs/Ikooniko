@@ -10,10 +10,10 @@ struct SearchField: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            Image(systemName: "magnifyingglass").foregroundColor(.quiet)
+            Image(systemName: "magnifyingglass").foregroundColor(style.quiet)
             TextField(prompt, text: Binding(get: { text }, set: { if text != $0 { text = $0 } })).textFieldStyle(.plain).focused($isSearching).onExitCommand { text = "" }
             if !text.isEmpty {
-                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundColor(.quiet) }.buttonStyle(.plain).help(L("Clear search")).accessibilityLabel(L("Clear search"))
+                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundColor(style.quiet) }.buttonStyle(.plain).help(L("Clear search")).accessibilityLabel(L("Clear search"))
             }
         }
         .padding(.horizontal, 9).frame(height: 30)
@@ -69,19 +69,19 @@ struct LibraryPage: View {
                 HStack(spacing: 6) {
                     SearchField(text: $query).frame(minWidth: 90, maxWidth: 260)
                     Spacer(minLength: 0)
-                    Button { studio.askIcons() } label: { Label(L("Add images"), systemImage: "plus") }.controlSize(.large).fixedSize()
+                    Button { studio.askIcons() } label: { Label(L("Add images"), systemImage: "plus") }.fixedSize().explained(L("Puts images from your Mac in your library. The files stay where they are."))
                 }
                 if !library.styles.isEmpty {
                     ScrollView(.horizontal) {
                         HStack(spacing: 6) {
-                            Chip(title: L("All"), icon: "square.grid.2x2", isOn: !onlyFavourites && category == nil) { (onlyFavourites, category) = (false, nil) }
-                            Chip(title: L("Favourites"), icon: "star", isOn: onlyFavourites) { (onlyFavourites, category) = (true, nil) }
-                            ForEach(library.categories, id: \.self) { name in Chip(title: name, icon: "tag", isOn: category == name) { (onlyFavourites, category) = (false, name) } }
+                            Chip(title: L("All"), icon: "square.grid.2x2", isOn: !onlyFavourites && category == nil, help: L("Shows everything in the list.")) { (onlyFavourites, category) = (false, nil) }
+                            Chip(title: L("Favourites"), icon: "star", isOn: onlyFavourites, help: L("Shows only the icons with a star.")) { (onlyFavourites, category) = (true, nil) }
+                            ForEach(library.categories, id: \.self) { name in Chip(title: name, icon: "tag", isOn: category == name, help: L("Shows only the icons of this category.")) { (onlyFavourites, category) = (false, name) } }
                         }
                     }
                     .scrollIndicators(.never)
                 }
-                if library.styles.isEmpty { empty } else if shown.isEmpty { Text(L("Nothing here yet")).foregroundColor(.quiet).frame(maxWidth: .infinity, maxHeight: .infinity) } else {
+                if library.styles.isEmpty { empty } else if shown.isEmpty { Text(L("Nothing here yet")).foregroundColor(style.quiet).frame(maxWidth: .infinity, maxHeight: .infinity) } else {
                     ScrollView {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 112), spacing: 10)], spacing: 10) { ForEach(shown) { cell($0) } }.padding(.bottom, 8)
                     }
@@ -97,9 +97,9 @@ struct LibraryPage: View {
 
     private var empty: some View {
         VStack(spacing: 12) {
-            Image(systemName: "books.vertical").font(.system(size: 34)).foregroundColor(.quiet)
-            Text(L("Your library is still empty")).font(.system(size: 16, weight: .semibold))
-            Text(L("Drag images to this window, or make an icon yourself. Everything you keep here is one click away for every app and folder.")).foregroundColor(.quiet).multilineTextAlignment(.center).frame(maxWidth: 380)
+            Image(systemName: "books.vertical").font(.system(size: 34)).foregroundColor(style.quiet)
+            Text(L("Your library is still empty")).familyHeading(16)
+            Text(L("Drag images to this window, or make an icon yourself. Everything you keep here is one click away for every app and folder.")).foregroundColor(style.quiet).multilineTextAlignment(.center).frame(maxWidth: 380)
             HStack {
                 Button(L("Add images")) { studio.askIcons() }
                 Button(L("Make an icon")) { studio.tab = .creator }.buttonStyle(.familyMain)
@@ -124,9 +124,9 @@ struct LibraryPage: View {
         .buttonStyle(.plain).accessibilityLabel(item.name).accessibilityAddTraits(isChosen ? .isSelected : [])
         .overlay(alignment: .topTrailing) {
             Button { library.changeStyle(item.id) { $0.isFavourite.toggle() } } label: {
-                Image(systemName: item.isFavourite ? "star.fill" : "star").font(.system(size: 12)).foregroundColor(item.isFavourite ? .yellow : .secondary).frame(width: 26, height: 26).contentShape(Rectangle())
+                Image(systemName: item.isFavourite ? "star.fill" : "star").font(.system(size: 12)).foregroundColor(item.isFavourite ? .yellow : .quiet).frame(width: 26, height: 26).contentShape(Rectangle())
             }
-            .buttonStyle(.plain).help(L("Favourite")).accessibilityLabel(L("Favourite")).accessibilityAddTraits(item.isFavourite ? .isSelected : [])
+            .buttonStyle(.plain).explained(L("Marks it as a favourite, so it comes first.")).accessibilityLabel(L("Favourite")).accessibilityAddTraits(item.isFavourite ? .isSelected : [])
         }
         .contextMenu {
             Button(L("Use on…")) { studio.placing = item.design }
@@ -158,12 +158,12 @@ private struct LibraryDetail: View {
                         }
                     }
                 }
-                Button { studio.placing = item.design } label: { Label(L("Use on…"), systemImage: "arrow.right.circle").frame(maxWidth: .infinity) }.buttonStyle(.familyMain)
-                Button { studio.edit(item) } label: { Label(L("Edit in the Icon Creator"), systemImage: "paintbrush.pointed").frame(maxWidth: .infinity) }
+                Button { studio.placing = item.design } label: { Label(L("Use on…"), systemImage: "arrow.right.circle").frame(maxWidth: .infinity) }.buttonStyle(.familyMain).explained(L("Choose which apps and folders get this icon."))
+                Button { studio.edit(item) } label: { Label(L("Edit in the Icon Creator"), systemImage: "paintbrush.pointed").frame(maxWidth: .infinity) }.explained(L("Opens it in the Icon Creator. It only changes when you save it."))
                 ExportMenu { studio.export(item.design, for: studio.example(for: item.design), named: item.name, as: $0) }
                 HStack {
-                    Button { studio.share(item) } label: { Label(L("Share…"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
-                    Button { studio.remove(style: item) } label: { Label(L("Remove"), systemImage: "trash").frame(maxWidth: .infinity) }
+                    Button { studio.share(item) } label: { Label(L("Share…"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }.explained(L("Makes a file that someone else can open in Ikooniko."))
+                    Button { studio.remove(style: item) } label: { Label(L("Remove"), systemImage: "trash").frame(maxWidth: .infinity) }.explained(L("Takes it out of your library. With Undo you get it back."))
                 }
             }
             .controlSize(.large).padding(.bottom, 8)
@@ -191,7 +191,7 @@ struct ExportMenu: View {
         Menu {
             Button(L("Image (PNG)…")) { export(.png) }
             Button(L("Icon with all sizes (ICNS)…")) { export(.icns) }
-        } label: { Label(L("Export"), systemImage: "square.and.arrow.down").frame(maxWidth: .infinity) }
+        } label: { Label(L("Export"), systemImage: "square.and.arrow.down").frame(maxWidth: .infinity) }.explained(L("Saves the icon as an image or as an icon file, to use somewhere else."))
     }
 }
 
@@ -210,7 +210,7 @@ struct PlaceSheet: View {
             HStack(spacing: 12) {
                 Image(nsImage: Pictures.icon(design, for: studio.example(for: design), points: 48)).resizable().frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L("What gets this icon?")).font(.system(size: 18, weight: .bold))
+                    Text(L("What gets this icon?")).familyHeading(18)
                     Note(L("Click one or more apps and folders."))
                 }
             }
@@ -235,8 +235,8 @@ struct PlaceSheet: View {
             HStack {
                 Button(L("Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button(L("Apply right away")) { put(); studio.apply(chosen.compactMap(studio.target)) }.disabled(chosen.isEmpty || studio.isBusy)
-                Button(L("Try it first")) { put() }.buttonStyle(.familyMain).keyboardShortcut(.defaultAction).disabled(chosen.isEmpty)
+                Button(L("Apply right away")) { put(); studio.apply(chosen.compactMap(studio.target)) }.disabled(chosen.isEmpty || studio.isBusy).explained(L("Puts it on your Mac at once. With Original you always get the old icon back."))
+                Button(L("Try it first")) { put() }.buttonStyle(.familyMain).keyboardShortcut(.defaultAction).disabled(chosen.isEmpty).explained(L("Shows it in the window first. Nothing changes on your Mac until you click Apply."))
             }
             .controlSize(.large)
         }

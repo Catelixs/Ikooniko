@@ -27,6 +27,8 @@ struct Setting: Identifiable {
     var row: String?
     /// Other words people may use, English and Dutch.
     var words = ""
+    /// Below "More settings", which has to open first.
+    var isInMore: Bool { tab == .settings && (group == "Backup" || group == "For developers") }
     var id: String { group + "|" + title }
     var spot: String { row ?? title }
 
@@ -52,7 +54,7 @@ struct Setting: Identifiable {
         .init(tab: .settings, group: "Your icons", title: "Put icons back after updates", words: "reapply automatic again restore automatisch opnieuw herstellen bijwerken"),
         .init(tab: .settings, group: "Your icons", title: "You still see an old icon", words: "restart dock refresh cache wrong herstart vernieuwen verkeerd"),
         .init(tab: .settings, group: "Your icons", title: "Changing apps is not allowed", words: "permission access app management system settings privacy toestemming toegang rechten appbeheer systeeminstellingen"),
-        .init(tab: .settings, group: "Your icons", title: "Back to how it was", words: "restore everything original reset undo remove uninstall herstellen origineel alles ongedaan verwijderen"),
+        .init(tab: .settings, group: "Backup", title: "Back to how it was", words: "restore everything original reset undo remove uninstall herstellen origineel alles ongedaan verwijderen"),
         .init(tab: .settings, group: "Icons that change by themselves", title: "Change by themselves", words: "automatic follow wallpaper light dark automatisch volgen meegaan achtergrond wallpaper licht donker"),
         .init(tab: .settings, group: "Icons that change by themselves", title: "Theme when light", row: "Change by themselves", words: "day automatic dag automatisch"),
         .init(tab: .settings, group: "Icons that change by themselves", title: "Theme when dark", row: "Change by themselves", words: "night automatic nacht automatisch"),
@@ -68,7 +70,7 @@ struct Setting: Identifiable {
         .init(tab: .settings, group: "About", title: "New versions", words: "update check download bijwerken controleren"),
         .init(tab: .settings, group: "About", title: "Check once a day", words: "update automatic check automatisch bijwerken controleren"),
         .init(tab: .settings, group: "About", title: "Ikooniko is free and stays free", words: "donate donation coffee ko-fi support money doneren koffie steunen geld gratis"),
-        .init(tab: .settings, group: "About", title: "Developer Mode", words: "technical errors history log tests technisch fouten geschiedenis logboek ontwikkelaar"),
+        .init(tab: .settings, group: "For developers", title: "Developer Mode", words: "technical errors history log tests technisch fouten geschiedenis logboek ontwikkelaar"),
         .init(tab: .look, group: "App style", title: "Start with a theme", words: "window colours skin frost light dark venster kleuren thema uiterlijk"),
         .init(tab: .look, group: "App style", title: "Surprise me", words: "random new look willekeurig verras nieuw"),
         .init(tab: .look, group: "App style", title: "Same look as %@", row: "Start with a theme", words: "nuviko velieko widiko family copy take over familie overnemen zelfde"),
@@ -88,6 +90,7 @@ extension Studio {
     func show(_ setting: Setting) {
         tab = setting.tab
         search = ""
+        if setting.isInMore { opened.insert("settings") }
         spot = L(setting.spot)
         spotEnd?.cancel()
         let end = DispatchWorkItem { [weak self] in self?.spot = nil }
@@ -130,7 +133,15 @@ struct Searchable<Content: View>: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            SearchField(text: $studio.search, prompt: L("Search all settings")).frame(maxWidth: 560).padding(.horizontal, 24)
+            HStack(spacing: 12) {
+                Picker(L("Settings"), selection: $studio.tab) {
+                    Text(L("General")).tag(Tab.settings)
+                    Text(Tab.look.title).tag(Tab.look)
+                }
+                .pickerStyle(.segmented).labelsHidden().fixedSize().explained(L("The settings of Ikooniko, or how its window looks."))
+                SearchField(text: $studio.search, prompt: L("Search all settings"))
+            }
+            .frame(maxWidth: 560).padding(.horizontal, 24)
             if Wanted(studio.search).isEmpty {
                 ScrollViewReader { reader in
                     ScrollView { content }
@@ -154,7 +165,7 @@ struct Searchable<Content: View>: View {
             VStack(spacing: 6) {
                 if found.isEmpty {
                     Image(systemName: "magnifyingglass").font(.system(size: 26)).foregroundColor(.quiet).padding(.top, 60)
-                    Text(L("Nothing found for “%@”", studio.search)).font(.system(size: 14, weight: .semibold))
+                    Text(L("Nothing found for “%@”", studio.search)).familyHeading(15)
                     Button(L("Show everything")) { studio.search = "" }
                 }
                 ForEach(found) { Result(setting: $0, studio: studio) }

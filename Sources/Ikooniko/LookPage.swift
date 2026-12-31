@@ -43,7 +43,7 @@ struct LookPage: View {
             Picker(L("Light or dark"), selection: Binding(get: { settings.values.uiAppearance }, set: { new in settings.change { $0.uiAppearance = new } })) {
                 ForEach(UIAppearance.allCases, id: \.self) { Text($0.title).tag($0) }
             }
-            .pickerStyle(.segmented).labelsHidden().fixedSize()
+            .pickerStyle(.segmented).labelsHidden().fixedSize().explained(L("Makes the window light or dark, or lets it follow your Mac."))
         }
         .modifier(Spot(title: L("Start with a theme")))
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
@@ -57,25 +57,25 @@ struct LookPage: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).accessibilityLabel(theme.title)
+                .buttonStyle(.plain).explained(L("Gives the window these colours. Your icons stay as they are.")).accessibilityLabel(theme.title)
             }
         }
-        HStack {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(L("Surprise me")).font(.system(size: 14, weight: .semibold))
-                Text(L("A new look with one click")).font(.system(size: 12))
+        Panel {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(L("Surprise me")).familyHeading(14)
+                    Note(L("A new look with one click"))
+                }
+                Spacer()
+                if settings.beforeSurprise != nil { Button(L("Back")) { settings.undoSurprise() }.explained(L("Back to the look you had before Surprise me.")) }
+                Button(L("Try")) { settings.surprise() }.explained(L("Gives the window a random look. With Back you return to your own."))
             }
-            Spacer()
-            if settings.beforeSurprise != nil { pill(L("Back")) { settings.undoSurprise() } }
-            pill(L("Try")) { settings.surprise() }
         }
-        .foregroundColor(.white).padding(.horizontal, 16).frame(height: 60)
-        .background(style.shape().fill(LinearGradient(colors: ["#7A4DFF", "#D0336B", "#C2521D"].map { Color(hex: $0) }, startPoint: .leading, endPoint: .trailing)))
         .modifier(Spot(title: L("Surprise me")))
         if !family.isEmpty {
             Panel {
                 ForEach(family, id: \.name) { other in
-                    Row(L("Same look as %@", other.name)) {
+                    Row(L("Same look as %@", other.name), help: L("Gives Ikooniko the same colours and shapes. The other app stays as it is.")) {
                         Button(L("Take over")) { settings.change { $0.uiTheme = other.theme; $0.uiLook = other.look; $0.uiAppearance = other.appearance } }
                     }
                 }
@@ -83,17 +83,9 @@ struct LookPage: View {
         }
     }
 
-    private func pill(_ title: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).font(.system(size: 13, weight: .semibold)).padding(.horizontal, 14).frame(height: 30)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(0.24))).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
     @ViewBuilder private var own: some View {
         let look = settings.values.uiLook
-        Heading(title: L("Make it your own")) { Button(L("Reset")) { settings.change { $0.uiLook = UILook() } }.controlSize(.small) }
+        Heading(title: L("Make it your own")) { Button(L("Reset")) { settings.change { $0.uiLook = UILook() } }.controlSize(.small).explained(L("Puts everything on this side back to the standard. The theme stays.")) }
         Panel {
             Text(L("Colour of buttons")).modifier(Spot(title: L("Colour of buttons")))
             HStack(spacing: 4) {
@@ -104,20 +96,20 @@ struct LookPage: View {
                 Spacer(minLength: 0)
                 colours(bind(\.accent))
             }
-            Row(L("Background")) {
+            Row(L("Background"), help: L("What is behind the window: the theme, one colour, or your wallpaper.")) {
                 Picker(L("Background"), selection: bind(\.background)) { ForEach(UILook.Background.allCases, id: \.self) { Text($0.title).tag($0) } }.pickerStyle(.segmented).fixedSize()
             }
             if look.background == .colour { HStack(spacing: 4) { colours(bind(\.colour)) } }
         }
         Panel {
-            Amount(title: L("Corners"), value: bind(\.corners), range: UILook.cornerRange).modifier(Spot(title: L("Corners")))
-            Amount(title: L("Panels"), value: bind(\.panels), range: 0...1, percent: true).modifier(Spot(title: L("Panels")))
-            Amount(title: L("Pictures"), value: bind(\.pictures), range: UILook.pictureRange).modifier(Spot(title: L("Pictures")))
+            Amount(title: L("Corners"), help: L("How round the corners of the panels are."), value: bind(\.corners), range: UILook.cornerRange).modifier(Spot(title: L("Corners")))
+            Amount(title: L("Panels"), help: L("How solid the panels are. Lower lets more of the background through."), value: bind(\.panels), range: 0...1, percent: true).modifier(Spot(title: L("Panels")))
+            Amount(title: L("Pictures"), help: L("How large the pictures of the themes are."), value: bind(\.pictures), range: UILook.pictureRange).modifier(Spot(title: L("Pictures")))
         }
         Panel {
-            MenuRow(L("Letters"), bind(\.letters), UILook.Letters.allCases.map { ($0, $0.title) })
-            MenuRow(L("Effect"), bind(\.effect), UILook.Effect.allCases.map { ($0, $0.title) })
-            SwitchRow(L("Names below the pictures"), bind(\.showsNames))
+            MenuRow(L("Letters"), help: L("The letters in the window of Ikooniko."), bind(\.letters), UILook.Letters.allCases.map { ($0, $0.title) })
+            MenuRow(L("Effect"), help: L("Something that moves behind the window, such as snow. It stands still when you use another app."), bind(\.effect), UILook.Effect.allCases.map { ($0, $0.title) })
+            SwitchRow(L("Names below the pictures"), help: L("Shows the name of a theme below its picture."), bind(\.showsNames))
         }
     }
 

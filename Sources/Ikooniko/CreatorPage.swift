@@ -16,13 +16,14 @@ struct CreatorPage: View {
         HStack(alignment: .top, spacing: 16) {
             VStack(spacing: 12) {
                 HStack(spacing: 8) {
-                    Text(saved?.name ?? L("New icon")).font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                    if studio.isUnsaved { Circle().fill(Color.orange).frame(width: 8, height: 8).help(L("Not saved yet")).accessibilityLabel(L("Not saved yet")) }
+                    Text(saved?.name ?? L("New icon")).familyHeading(16).lineLimit(1)
+                    if studio.isUnsaved { Circle().fill(style.accentColor).frame(width: 8, height: 8).help(L("Not saved yet")).accessibilityLabel(L("Not saved yet")) }
                     Spacer()
-                    Button { if studio.isUnsaved { asksNew = true } else { studio.create() } } label: { Label(L("New"), systemImage: "plus") }
-                    if saved != nil { Button(L("Save as new…")) { ask() } }
+                    Button { if studio.isUnsaved { asksNew = true } else { studio.create() } } label: { Label(L("New"), systemImage: "plus") }.explained(L("Starts with an empty icon. Asks first when this one is not saved."))
+                    if saved != nil { Button(L("Save as new…")) { ask() }.explained(L("Keeps this as a second icon. The first one stays as it was.")) }
                     Button { if let saved { studio.save(as: saved.name, isNew: false) } else { ask() } } label: { Text(saved == nil ? L("Save…") : L("Save")) }
                         .buttonStyle(.familyMain).keyboardShortcut("s").disabled(saved != nil && !studio.isUnsaved)
+                        .explained(L("Keeps this icon in your library, to use it on any app or folder."))
                 }
                 .controlSize(.large)
                 Canvas(design: design, studio: studio)
@@ -42,7 +43,7 @@ struct CreatorPage: View {
         .pageEdges()
         .sheet(isPresented: $isNaming) {
             VStack(alignment: .leading, spacing: 14) {
-                Text(L("Keep in your library")).font(.system(size: 18, weight: .bold))
+                Text(L("Keep in your library")).familyHeading(18)
                 TextField(L("Name"), text: $name).textFieldStyle(.roundedBorder).onSubmit(keep)
                 HStack {
                     Spacer()
@@ -50,7 +51,7 @@ struct CreatorPage: View {
                     Button(L("Save"), action: keep).buttonStyle(.familyMain).keyboardShortcut(.defaultAction).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-            .controlSize(.large).padding(22).frame(width: 360)
+            .controlSize(.large).padding(22).frame(width: 360).familyLook(style.family)
         }
         .alert(L("Start a new icon?"), isPresented: $asksNew) {
             Button(L("Start again")) { studio.create() }
@@ -68,7 +69,7 @@ struct CreatorPage: View {
             }
             Spacer(minLength: 0)
             VStack(spacing: 8) {
-                Button { studio.placing = design } label: { Label(L("Use on…"), systemImage: "arrow.right.circle").frame(maxWidth: .infinity) }
+                Button { studio.placing = design } label: { Label(L("Use on…"), systemImage: "arrow.right.circle").frame(maxWidth: .infinity) }.explained(L("Choose which apps and folders get this icon."))
                 ExportMenu { studio.export(design, for: .creator, named: saved?.name ?? L("New icon"), as: $0) }
             }
             .controlSize(.large).frame(width: 170)
