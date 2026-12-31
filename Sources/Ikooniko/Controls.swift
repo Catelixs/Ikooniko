@@ -20,7 +20,7 @@ struct Heading<Trailing: View>: View {
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
-        HStack { Text(title).font(.system(size: 14, weight: .semibold)); Spacer(); trailing }.frame(minHeight: 24)
+        HStack { Text(title).familyHeading(15); Spacer(); trailing }.frame(minHeight: 24)
     }
 }
 
@@ -125,8 +125,8 @@ struct Amount: View {
                 Spacer()
                 TextField("", value: Binding(get: { shown }, set: { type($0) }), format: .number)
                     .textFieldStyle(.plain).multilineTextAlignment(.trailing).frame(width: 60)
-                    .foregroundColor(.secondary).monospacedDigit().accessibilityLabel(title)
-                if percent { Text("%").foregroundColor(.secondary) }
+                    .foregroundColor(.quiet).monospacedDigit().accessibilityLabel(title)
+                if percent { Text("%").foregroundColor(.quiet) }
             }
             Slider(value: Binding(get: { inside(value) }, set: { value = rounded($0) }), in: range)
                 .labelsHidden().controlSize(.small).accessibilityLabel(title)
@@ -177,7 +177,7 @@ struct Swatch: View {
 struct Note: View {
     let text: String
     init(_ text: String) { self.text = text }
-    var body: some View { Text(text).font(.system(size: 12)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true) }
+    var body: some View { Text(text).font(.system(size: 12)).foregroundColor(.quiet).fixedSize(horizontal: false, vertical: true) }
 }
 
 private struct NarrowKey: EnvironmentKey { static let defaultValue = false }
@@ -203,19 +203,20 @@ struct Chip: View {
     let icon: String
     let isOn: Bool
     var isShort = false
+    var help: String?
     let choose: () -> Void
     @Environment(\.style) private var style
 
     var body: some View {
         Button(action: choose) {
-            HStack(spacing: 5) { Image(systemName: icon).font(.system(size: 11)); if !isShort { Text(title).font(.system(size: 12, weight: isOn ? .semibold : .regular)) } }
+            HStack(spacing: 5) { Image(systemName: icon).font(.system(size: 11)); if !isShort { Text(title).font(.system(size: 12, weight: isOn ? .bold : .semibold, design: style.headings)) } }
                 .padding(.horizontal, 11).frame(height: 30).fixedSize()
                 .foregroundColor(isOn ? style.onAccent : .primary)
                 .background(Capsule().fill(isOn ? style.accentColor : Color(nsColor: style.box)))
                 .overlay(Capsule().strokeBorder(Color(nsColor: style.border), lineWidth: isOn ? 0 : 1))
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain).help(isShort ? title : "").accessibilityLabel(title).accessibilityAddTraits(isOn ? .isSelected : [])
+        .buttonStyle(.plain).explained(help ?? (isShort ? title : nil)).accessibilityLabel(title).accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

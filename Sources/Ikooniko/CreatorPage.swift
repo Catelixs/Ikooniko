@@ -22,7 +22,7 @@ struct CreatorPage: View {
                     Button { if studio.isUnsaved { asksNew = true } else { studio.create() } } label: { Label(L("New"), systemImage: "plus") }
                     if saved != nil { Button(L("Save as new…")) { ask() } }
                     Button { if let saved { studio.save(as: saved.name, isNew: false) } else { ask() } } label: { Text(saved == nil ? L("Save…") : L("Save")) }
-                        .buttonStyle(.borderedProminent).keyboardShortcut("s").disabled(saved != nil && !studio.isUnsaved)
+                        .buttonStyle(.familyMain).keyboardShortcut("s").disabled(saved != nil && !studio.isUnsaved)
                 }
                 .controlSize(.large)
                 Canvas(design: design, studio: studio)
@@ -47,7 +47,7 @@ struct CreatorPage: View {
                 HStack {
                     Spacer()
                     Button(L("Cancel")) { isNaming = false }.keyboardShortcut(.cancelAction)
-                    Button(L("Save"), action: keep).buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button(L("Save"), action: keep).buttonStyle(.familyMain).keyboardShortcut(.defaultAction).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
             .controlSize(.large).padding(22).frame(width: 360)
@@ -63,7 +63,7 @@ struct CreatorPage: View {
             ForEach(all, id: \.self) { side in
                 VStack(spacing: 4) {
                     Image(nsImage: Pictures.icon(design, for: .creator, points: side)).resizable().frame(width: side, height: side)
-                    Text("\(Int(side))").font(.system(size: 11)).foregroundColor(.secondary).monospacedDigit().frame(height: 14)
+                    Text("\(Int(side))").font(.system(size: 11)).foregroundColor(.quiet).monospacedDigit().frame(height: 14)
                 }
             }
             Spacer(minLength: 0)

@@ -10,10 +10,10 @@ struct SearchField: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            Image(systemName: "magnifyingglass").foregroundColor(.secondary)
+            Image(systemName: "magnifyingglass").foregroundColor(.quiet)
             TextField(prompt, text: Binding(get: { text }, set: { if text != $0 { text = $0 } })).textFieldStyle(.plain).focused($isSearching).onExitCommand { text = "" }
             if !text.isEmpty {
-                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundColor(.secondary) }.buttonStyle(.plain).help(L("Clear search")).accessibilityLabel(L("Clear search"))
+                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundColor(.quiet) }.buttonStyle(.plain).help(L("Clear search")).accessibilityLabel(L("Clear search"))
             }
         }
         .padding(.horizontal, 9).frame(height: 30)
@@ -81,7 +81,7 @@ struct LibraryPage: View {
                     }
                     .scrollIndicators(.never)
                 }
-                if library.styles.isEmpty { empty } else if shown.isEmpty { Text(L("Nothing here yet")).foregroundColor(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity) } else {
+                if library.styles.isEmpty { empty } else if shown.isEmpty { Text(L("Nothing here yet")).foregroundColor(.quiet).frame(maxWidth: .infinity, maxHeight: .infinity) } else {
                     ScrollView {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 112), spacing: 10)], spacing: 10) { ForEach(shown) { cell($0) } }.padding(.bottom, 8)
                     }
@@ -97,12 +97,12 @@ struct LibraryPage: View {
 
     private var empty: some View {
         VStack(spacing: 12) {
-            Image(systemName: "books.vertical").font(.system(size: 34)).foregroundColor(.secondary)
+            Image(systemName: "books.vertical").font(.system(size: 34)).foregroundColor(.quiet)
             Text(L("Your library is still empty")).font(.system(size: 16, weight: .semibold))
-            Text(L("Drag images to this window, or make an icon yourself. Everything you keep here is one click away for every app and folder.")).foregroundColor(.secondary).multilineTextAlignment(.center).frame(maxWidth: 380)
+            Text(L("Drag images to this window, or make an icon yourself. Everything you keep here is one click away for every app and folder.")).foregroundColor(.quiet).multilineTextAlignment(.center).frame(maxWidth: 380)
             HStack {
                 Button(L("Add images")) { studio.askIcons() }
-                Button(L("Make an icon")) { studio.tab = .creator }.buttonStyle(.borderedProminent)
+                Button(L("Make an icon")) { studio.tab = .creator }.buttonStyle(.familyMain)
             }
             .controlSize(.large)
         }
@@ -158,7 +158,7 @@ private struct LibraryDetail: View {
                         }
                     }
                 }
-                Button { studio.placing = item.design } label: { Label(L("Use on…"), systemImage: "arrow.right.circle").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)
+                Button { studio.placing = item.design } label: { Label(L("Use on…"), systemImage: "arrow.right.circle").frame(maxWidth: .infinity) }.buttonStyle(.familyMain)
                 Button { studio.edit(item) } label: { Label(L("Edit in the Icon Creator"), systemImage: "paintbrush.pointed").frame(maxWidth: .infinity) }
                 ExportMenu { studio.export(item.design, for: studio.example(for: item.design), named: item.name, as: $0) }
                 HStack {
@@ -236,7 +236,7 @@ struct PlaceSheet: View {
                 Button(L("Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(L("Apply right away")) { put(); studio.apply(chosen.compactMap(studio.target)) }.disabled(chosen.isEmpty || studio.isBusy)
-                Button(L("Try it first")) { put() }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction).disabled(chosen.isEmpty)
+                Button(L("Try it first")) { put() }.buttonStyle(.familyMain).keyboardShortcut(.defaultAction).disabled(chosen.isEmpty)
             }
             .controlSize(.large)
         }

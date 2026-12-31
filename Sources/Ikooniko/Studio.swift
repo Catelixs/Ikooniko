@@ -65,6 +65,8 @@ final class Studio: ObservableObject {
     enum Filter: String, CaseIterable {
         case all, changed, dock
         var title: String { self == .all ? L("All") : self == .changed ? L("Changed") : L("In the Dock") }
+        /// What the button above the list does.
+        var about: String { self == .all ? L("Shows everything in the list.") : self == .changed ? L("Shows only what has another icon.") : L("Shows only the apps in your Dock.") }
         var icon: String { self == .all ? "square.grid.2x2" : self == .changed ? "paintbrush" : "dock.rectangle" }
     }
     enum Page: String, CaseIterable {
@@ -815,4 +817,16 @@ enum Pictures {
         Images.forget()
         malloc_zone_pressure_relief(nil, 0)
     }
+}
+
+// MARK: - What the window says
+
+extension Studio {
+    /// New icons on this page that are not on the Mac yet.
+    var waitingHere: Int { tab == .apps || tab == .folders ? draftTargets.filter { $0.isFolder == (tab == .folders) }.count : 0 }
+    /// How things stand, when there is something to say.
+    var title: String { let count = waitingHere; return count == 0 ? tab.title : count == 1 ? L("1 new icon is waiting") : L("%d new icons are waiting", count) }
+    var about: String { let count = waitingHere; return count == 0 ? tab.about : count == 1 ? L("You already see it here. Click Apply to put it on your Mac.") : L("You already see them here. Click Apply to put them on your Mac.") }
+    /// "Apply all" is there, also for icons that are not chosen now. Then only that button has a colour.
+    var offersAll: Bool { tab.hasDesign && tab != .creator && pending.keys.contains { !selection.contains($0) } }
 }

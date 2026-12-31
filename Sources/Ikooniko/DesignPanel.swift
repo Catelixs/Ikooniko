@@ -40,7 +40,7 @@ struct DesignPanel: View {
                 }
             } else {
                 Spacer()
-                Text(L("Choose an app or folder")).foregroundColor(.secondary)
+                Text(L("Choose an app or folder")).foregroundColor(.quiet)
                 Spacer()
             }
         }
@@ -50,9 +50,10 @@ struct DesignPanel: View {
         let targets = studio.changeable, drafts = targets.filter { studio.drafts[$0.path] != nil }, applied = targets.filter { library.applied[$0.path] != nil }
         return HStack(spacing: 8) {
             Button { studio.restore(targets) } label: { Text(L("Original")).frame(maxWidth: .infinity) }.disabled(studio.isBusy || (applied.isEmpty && drafts.isEmpty))
-                .help(L("Back to the icon it had before Ikooniko"))
+                .explained(L("Back to the icon it had before Ikooniko"))
             Button { studio.apply(drafts) } label: { Text(drafts.count > 1 ? L("Apply to %d", drafts.count) : L("Apply")).frame(maxWidth: .infinity) }
-                .buttonStyle(.borderedProminent).disabled(studio.isBusy || drafts.isEmpty).keyboardShortcut(.return, modifiers: .command)
+                .buttonStyle(FamilyButton(isMain: !studio.offersAll)).disabled(studio.isBusy || drafts.isEmpty).keyboardShortcut(.return, modifiers: .command)
+                .explained(L("Puts the new icon on your Mac. With Original you always get the old one back."))
         }
         .controlSize(.large)
     }
@@ -75,7 +76,7 @@ private struct Preview: View {
                 if isChanged {
                     VStack(spacing: 4) {
                         Image(nsImage: Pictures.icon(.standard(isFolder: target.isFolder), for: target, points: 64)).resizable().frame(width: 48, height: 48)
-                        Text(L("Before")).font(.system(size: 11)).foregroundColor(.secondary)
+                        Text(L("Before")).font(.system(size: 11)).foregroundColor(.quiet)
                     }
                     .frame(width: 56)
                 }
@@ -83,15 +84,15 @@ private struct Preview: View {
                 if isChanged {
                     VStack(spacing: 4) {
                         Image(nsImage: Pictures.icon(design, for: target, points: 32)).resizable().frame(width: 32, height: 32)
-                        Text(L("Small")).font(.system(size: 11)).foregroundColor(.secondary)
+                        Text(L("Small")).font(.system(size: 11)).foregroundColor(.quiet)
                     }
                     .frame(width: 56)
                 }
             }
-            Text(count > 1 ? L("%d selected", count) : target.name).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+            Text(count > 1 ? L("%d selected", count) : target.name).familyHeading(16).lineLimit(1)
             // Two folders can have one name.
             if count == 1, target.isFolder {
-                Button { NSWorkspace.shared.activateFileViewerSelecting([target.url]) } label: { Text(target.place).font(.system(size: 11)).foregroundColor(.secondary).lineLimit(1).truncationMode(.middle).padding(.horizontal, 12) }
+                Button { NSWorkspace.shared.activateFileViewerSelecting([target.url]) } label: { Text(target.place).font(.system(size: 11)).foregroundColor(.quiet).lineLimit(1).truncationMode(.middle).padding(.horizontal, 12) }
                     .buttonStyle(.plain).help(L("Show in Finder") + "\n" + target.path).accessibilityLabel(L("Show in Finder") + ": " + target.place)
             }
         }
@@ -260,79 +261,83 @@ private struct StylesPage: View {
                     }
                     OwnColours(hex: Binding(get: { now.colour }, set: { new in studio.change { $0.fill = .solid; $0.colour = new } }), choices: Looks.folderColours)
                     ColorPicker(L("Own colour"), selection: Binding(get: { Color(hex: now.colour) }, set: { new in studio.change(group: "folder") { $0.fill = .solid; $0.colour = NSColor(new).hex } }), supportsOpacity: false)
-                        .labelsHidden().help(L("Own colour"))
+                        .labelsHidden().explained(L("Own colour"))
                 }
             }
         }
-        if target.isFolder {
-            Panel(spacing: 8) {
-                HStack(spacing: 8) {
-                    Button { studio.addSigns(to: studio.changeable) } label: { Label(L("Fitting sign"), systemImage: "tag").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)
-                    Button { studio.addSigns(to: studio.folders) } label: { Text(L("All folders")).frame(maxWidth: .infinity) }
+        Button { studio.askImage() } label: { Label(L("Own image…"), systemImage: "photo").frame(maxWidth: .infinity) }.controlSize(.large).explained(L("You can also drag an image to the icon, or paste it"))
+        // A calm row to begin with; the one that is used now is always there.
+        let isAll = studio.opened.contains("looks"), few = Looks.all.prefix(8), more = isAll ? [] : Looks.all.dropFirst(8).filter { design($0, now) == now }
+        Heading(title: L("Ready-made")) {
+            Button(isAll ? L("Show fewer") : L("Show all (%d)", Looks.all.count)) { if isAll { studio.opened.remove("looks") } else { studio.opened.insert("looks") } }.controlSize(.small)
+                .explained(isAll ? L("Back to the first few styles.") : L("Every ready-made style in one list."))
+        }
+        LazyVGrid(columns: columns, spacing: 10) {
+            ForEach(isAll ? Looks.all : few + more) { look in tile(L(look.name), design(look, now), now) { use(look) } }
+        }
+        More("styles", studio, title: L("More ways to change it")) {
+            Button { surprise(now) } label: { Label(L("Surprise me"), systemImage: "wand.and.stars").frame(maxWidth: .infinity) }.controlSize(.large).explained(L("A random style. Click again for another one; Undo takes it back."))
+            if !backdrop.looks.isEmpty {
+                Heading(title: L("Goes with your wallpaper")) { ScreenMenu() }
+                if target.isCreator {
+                    LazyVGrid(columns: columns, spacing: 10) { ForEach(backdrop.looks) { look in tile(L(look.name), design(look, now), now) { use(look) } } }
+                } else {
+                    Panel(spacing: 8) {
+                        HStack(spacing: 8) {
+                            Button { studio.match() } label: { Label(L("Find match"), systemImage: "sparkle.magnifyingglass").frame(maxWidth: .infinity) }
+                                .explained(L("Colours that suit your wallpaper. Click again for another idea."))
+                            Button { studio.matchAll() } label: { Text(L("Match everything")).frame(maxWidth: .infinity) }.explained(L("All your apps and folders. Icons with a picture of your own stay as they are."))
+                        }
+                        Note(studio.idea.map { L("Idea %d of %d. Click again for another one.", $0.number, $0.count) } ?? L("Every app gets the colour of your wallpaper that suits it best."))
+                        // For this one: in its own colour of the wallpaper.
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                            ForEach(Array(backdrop.ideas(for: target).enumerated()), id: \.offset) { index, idea in tile(name(of: idea), idea, now) { studio.match(idea: index) } }
+                        }
+                    }
                 }
-                Note(L("Looks at the name of the folder: Music gets a note, School a graduation cap."))
+            } else if backdrop.needsQuestion {
+                Heading(title: L("Goes with your wallpaper")) { ScreenMenu() }
+                Panel {
+                    Note(L("Your wallpaper is in a folder that macOS protects. Then macOS first asks whether Ikooniko may look."))
+                    Button { backdrop.ask() } label: { Label(L("Find match"), systemImage: "sparkle.magnifyingglass") }
+                }
             }
-        }
-        if studio.changeable.count > 1 { SpreadPanel(studio: studio, isFolders: target.isFolder) }
-        HStack(spacing: 8) {
-            Button { studio.askImage() } label: { Label(L("Own image…"), systemImage: "photo").frame(maxWidth: .infinity) }.help(L("You can also drag an image to the icon, or paste it"))
-            Button { surprise(now) } label: { Label(L("Surprise me"), systemImage: "wand.and.stars").frame(maxWidth: .infinity) }
-        }
-        .controlSize(.large)
-        if !target.isCreator { EarlierPanel(target: target, studio: studio, library: library) { title, design, choose in tile(title, design, now, choose) } }
-        if !backdrop.looks.isEmpty {
-            Heading(title: L("Goes with your wallpaper")) { ScreenMenu() }
-            if target.isCreator {
-                LazyVGrid(columns: columns, spacing: 10) { ForEach(backdrop.looks) { look in tile(L(look.name), design(look, now), now) { use(look) } } }
-            } else {
+            if !target.isCreator { EarlierPanel(target: target, studio: studio, library: library) { title, design, choose in tile(title, design, now, choose) } }
+            if !target.isCreator, !library.styles.isEmpty || now != .standard(isFolder: target.isFolder) {
+                Heading(title: L("From your library")) {
+                    Button { name = ""; isNaming = true } label: { Label(L("Keep this one"), systemImage: "plus") }.controlSize(.small).disabled(now == .standard(isFolder: target.isFolder)).explained(L("Puts this style in your library, to use it again."))
+                        .popover(isPresented: $isNaming, arrowEdge: .bottom) {
+                            HStack {
+                                TextField(L("Name"), text: $name).frame(width: 160).onSubmit(keep)
+                                Button(L("Save"), action: keep).buttonStyle(.familyMain).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                            }
+                            .padding(14)
+                        }
+                }
+                if !library.styles.isEmpty {
+                    LazyVGrid(columns: columns, spacing: 10) {
+                        ForEach(library.favouritesFirst.prefix(12)) { saved in
+                            tile(saved.name, saved.design, now) { studio.use { _ in saved.design } }
+                                .contextMenu {
+                                    Button(L("Show in the library")) { studio.libraryChoice = saved.id; studio.tab = .library }
+                                    Button(L("Share…")) { studio.share(saved) }
+                                    Button(L("Remove")) { library.removeStyle(saved.id) }
+                                }
+                        }
+                    }
+                    if library.styles.count > 12 { Button(L("Show all of them (%d)", library.styles.count)) { studio.tab = .library }.buttonStyle(.link).font(.system(size: 12)) }
+                }
+            }
+            if target.isFolder {
                 Panel(spacing: 8) {
                     HStack(spacing: 8) {
-                        Button { studio.match() } label: { Label(L("Find match"), systemImage: "sparkle.magnifyingglass").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)
-                            .help(L("Colours that suit your wallpaper. Click again for another idea."))
-                        Button { studio.matchAll() } label: { Text(L("Match everything")).frame(maxWidth: .infinity) }.help(L("All your apps and folders. Icons with a picture of your own stay as they are."))
+                        Button { studio.addSigns(to: studio.changeable) } label: { Label(L("Fitting sign"), systemImage: "tag").frame(maxWidth: .infinity) }.explained(L("Puts a sign on the chosen folders that goes with their name."))
+                        Button { studio.addSigns(to: studio.folders) } label: { Text(L("All folders")).frame(maxWidth: .infinity) }.explained(L("Does the same for every folder in the list."))
                     }
-                    Note(studio.idea.map { L("Idea %d of %d. Click again for another one.", $0.number, $0.count) } ?? L("Every app gets the colour of your wallpaper that suits it best."))
-                    // For this one: in its own colour of the wallpaper.
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                        ForEach(Array(backdrop.ideas(for: target).enumerated()), id: \.offset) { index, idea in tile(name(of: idea), idea, now) { studio.match(idea: index) } }
-                    }
+                    Note(L("Looks at the name of the folder: Music gets a note, School a graduation cap."))
                 }
             }
-        } else if backdrop.needsQuestion {
-            Heading(title: L("Goes with your wallpaper")) { ScreenMenu() }
-            Panel {
-                Note(L("Your wallpaper is in a folder that macOS protects. Then macOS first asks whether Ikooniko may look."))
-                Button { backdrop.ask() } label: { Label(L("Find match"), systemImage: "sparkle.magnifyingglass") }
-            }
-        }
-        if !target.isCreator, !library.styles.isEmpty || now != .standard(isFolder: target.isFolder) {
-            Heading(title: L("From your library")) {
-                Button { name = ""; isNaming = true } label: { Label(L("Keep this one"), systemImage: "plus") }.controlSize(.small).disabled(now == .standard(isFolder: target.isFolder))
-                    .popover(isPresented: $isNaming, arrowEdge: .bottom) {
-                        HStack {
-                            TextField(L("Name"), text: $name).frame(width: 160).onSubmit(keep)
-                            Button(L("Save"), action: keep).buttonStyle(.borderedProminent).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-                        }
-                        .padding(14)
-                    }
-            }
-            if !library.styles.isEmpty {
-                LazyVGrid(columns: columns, spacing: 10) {
-                    ForEach(library.favouritesFirst.prefix(12)) { saved in
-                        tile(saved.name, saved.design, now) { studio.use { _ in saved.design } }
-                            .contextMenu {
-                                Button(L("Show in the library")) { studio.libraryChoice = saved.id; studio.tab = .library }
-                                Button(L("Share…")) { studio.share(saved) }
-                                Button(L("Remove")) { library.removeStyle(saved.id) }
-                            }
-                    }
-                }
-                if library.styles.count > 12 { Button(L("Show all of them (%d)", library.styles.count)) { studio.tab = .library }.buttonStyle(.link).font(.system(size: 12)) }
-            }
-        }
-        Heading(L("Ready-made"))
-        LazyVGrid(columns: columns, spacing: 10) {
-            ForEach(Looks.all) { look in tile(L(look.name), design(look, now), now) { use(look) } }
+            if studio.changeable.count > 1 { SpreadPanel(studio: studio, isFolders: target.isFolder) }
         }
     }
 
@@ -503,10 +508,12 @@ private struct YourImages: View {
 struct More<Content: View>: View {
     let key: String
     @ObservedObject var studio: Studio
+    let title: String?
     @ViewBuilder let content: Content
+    @Environment(\.style) private var style
 
-    init(_ key: String, _ studio: Studio, @ViewBuilder content: () -> Content) {
-        (self.key, self.studio) = (key, studio)
+    init(_ key: String, _ studio: Studio, title: String? = nil, @ViewBuilder content: () -> Content) {
+        (self.key, self.studio, self.title) = (key, studio, title)
         self.content = content()
     }
 
@@ -515,12 +522,12 @@ struct More<Content: View>: View {
         Button { if isOpen { studio.opened.remove(key) } else { studio.opened.insert(key) } } label: {
             HStack(spacing: 5) {
                 Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).rotationEffect(.degrees(isOpen ? 90 : 0))
-                Text(isOpen ? L("Fewer options") : L("More options")).font(.system(size: 12))
+                Text(title ?? (isOpen ? L("Fewer options") : L("More options"))).font(.system(size: title == nil ? 12 : 13, weight: title == nil ? .regular : .semibold))
                 Spacer()
             }
-            .foregroundColor(.secondary).contentShape(Rectangle())
+            .foregroundColor(title == nil ? .quiet : style.quiet).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).explained(L("Opens or closes this part. Nothing changes on your icon."))
         if isOpen { content }
     }
 }
@@ -558,7 +565,7 @@ struct SymbolPicker: View {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     if query.isEmpty {
                         ForEach(Symbols.groups, id: \.title) { group in
-                            Text(L(group.title)).font(.system(size: 12, weight: .semibold)).foregroundColor(.secondary)
+                            Text(L(group.title)).font(.system(size: 12, weight: .semibold)).foregroundColor(.quiet)
                             grid(group.names)
                         }
                     } else {

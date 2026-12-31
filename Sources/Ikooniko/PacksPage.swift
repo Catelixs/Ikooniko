@@ -38,7 +38,7 @@ struct PacksPage: View {
             VStack(alignment: .leading, spacing: 12) {
                 if packs.isEmpty, online.isEmpty {
                     VStack(spacing: 10) {
-                        Image(systemName: "magnifyingglass").font(.system(size: 26)).foregroundColor(.secondary)
+                        Image(systemName: "magnifyingglass").font(.system(size: 26)).foregroundColor(.quiet)
                         Text(L("Nothing found for “%@”", studio.search)).font(.system(size: 14, weight: .semibold))
                         Button(L("Show everything")) { studio.search = "" }
                     }
@@ -104,7 +104,7 @@ struct PacksPage: View {
                         Collage(pack: pack, studio: studio, count: 16).frame(height: 230).clipShape(style.shape(0.75))
                         Note(L("Fits %d apps and folders on your Mac.", matches.count))
                     }
-                    Button { studio.start(pack, appliesNow: false) } label: { Label(L("Try it first"), systemImage: "eye").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent).disabled(matches.isEmpty)
+                    Button { studio.start(pack, appliesNow: false) } label: { Label(L("Try it first"), systemImage: "eye").frame(maxWidth: .infinity) }.buttonStyle(.familyMain).disabled(matches.isEmpty)
                     Button { studio.start(pack, appliesNow: true) } label: { Label(L("Apply right away"), systemImage: "checkmark").frame(maxWidth: .infinity) }.disabled(matches.isEmpty || studio.isBusy)
                     Note(L("With Try it first you see everything before anything changes, and you can leave icons out."))
                     if isMine {
@@ -142,7 +142,7 @@ private struct Collage: View {
                     if let design = pack.design(for: target) { Image(nsImage: Pictures.icon(design, for: target, points: 64)).resizable().interpolation(.high).frame(width: points, height: points) }
                 }
             }
-            if list.isEmpty { Image(systemName: "shippingbox").font(.system(size: 26)).foregroundColor(.secondary) }
+            if list.isEmpty { Image(systemName: "shippingbox").font(.system(size: 26)).foregroundColor(.quiet) }
         }
     }
 }
@@ -183,7 +183,7 @@ private struct OnlineSection: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(source.name).font(.system(size: 13, weight: .semibold))
             Note(L(source.about))
-            Text(L("By %@", source.author) + " · " + L("Free to use and share") + " · \(source.megabytes) MB").font(.system(size: 11)).foregroundColor(.secondary)
+            Text(L("By %@", source.author) + " · " + L("Free to use and share") + " · \(source.megabytes) MB").font(.system(size: 11)).foregroundColor(.quiet)
                 .help(Self.meaning(source.license))
             Link(L("The page of the maker"), destination: source.page).font(.system(size: 11)).help(source.page.absoluteString)
         }
@@ -195,7 +195,7 @@ private struct OnlineSection: View {
             if let part = online.part {
                 ProgressView(value: part).frame(width: 90)
                 Button(L("Cancel")) { online.cancel() }
-            } else { ProgressView().controlSize(.small); Text(L("Unpacking…")).foregroundColor(.secondary) }
+            } else { ProgressView().controlSize(.small); Text(L("Unpacking…")).foregroundColor(.quiet) }
         } else {
             if library.packs.contains(where: { $0.id == source.id }) {
                 Button { studio.packID = source.id } label: { Label(L("Show"), systemImage: "checkmark") }.fixedSize()
@@ -240,7 +240,7 @@ private struct FillSheet: View {
                 Button(L("Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(L("Leave them as they are")) { finish(false) }
-                Button(L("Make a matching version")) { finish(true) }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                Button(L("Make a matching version")) { finish(true) }.buttonStyle(.familyMain).keyboardShortcut(.defaultAction)
             }
             .controlSize(.large)
         }
@@ -250,7 +250,7 @@ private struct FillSheet: View {
     private func row(_ title: String, _ picture: @escaping (Target) -> NSImage) -> (ArraySlice<Target>) -> AnyView {
         { targets in
             AnyView(HStack(spacing: 8) {
-                Text(title).foregroundColor(.secondary).frame(width: 74, alignment: .leading)
+                Text(title).foregroundColor(.quiet).frame(width: 74, alignment: .leading)
                 ForEach(targets) { target in Image(nsImage: picture(target)).resizable().frame(width: 52, height: 52).help(target.name).accessibilityLabel(target.name) }
             })
         }
@@ -297,7 +297,7 @@ private struct MakePack: View {
                     studio.packID = pack.id
                     dismiss()
                 }
-                .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction).disabled(pack.icons.isEmpty || pack.name.isEmpty)
+                .buttonStyle(.familyMain).keyboardShortcut(.defaultAction).disabled(pack.icons.isEmpty || pack.name.isEmpty)
             }
         }
         .textFieldStyle(.roundedBorder).controlSize(.large).padding(22).frame(width: 440)

@@ -13,10 +13,10 @@ struct LayersPanel: View {
             ForEach(Array(order.enumerated().reversed()), id: \.offset) { place, item in row(item, design, isOpen: item == open, isFront: place == order.count - 1, isBack: place == 0) }
             Button { studio.page = .shape } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: design.base == .folder ? "folder.fill" : "app.fill").foregroundColor(design.fill == .none ? .secondary : Color(hex: design.colour)).frame(width: 24, height: 24)
+                    Image(systemName: design.base == .folder ? "folder.fill" : "app.fill").foregroundColor(design.fill == .none ? .quiet : Color(hex: design.colour)).frame(width: 24, height: 24)
                     Text(design.base == .folder ? L("The folder itself") : L("Background and shape")).font(.system(size: 12))
                     Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).foregroundColor(.secondary).padding(.trailing, 4)
+                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).foregroundColor(.quiet).padding(.trailing, 4)
                 }
                 .padding(.horizontal, 8).padding(.vertical, 4).contentShape(Rectangle())
             }
@@ -51,7 +51,7 @@ struct LayersPanel: View {
                     .frame(width: 24, height: 24)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(shown.content == .text ? shown.text : shown.content == .original ? L("Original icon") : shown.content.title).font(.system(size: 12, weight: isOpen ? .semibold : .regular)).lineLimit(1)
-                        if item == nil, design.coversFolder { Text(L("Whole folder")).font(.system(size: 10)).foregroundColor(.secondary) }
+                        if item == nil, design.coversFolder { Text(L("Whole folder")).font(.system(size: 10)).foregroundColor(.quiet) }
                     }
                     Spacer(minLength: 0)
                 }

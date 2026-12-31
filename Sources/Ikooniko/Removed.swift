@@ -95,7 +95,7 @@ struct EditPack: View {
                     library.changePack(new)
                     dismiss()
                 }
-                .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction).disabled(clean.isEmpty)
+                .buttonStyle(.familyMain).keyboardShortcut(.defaultAction).disabled(clean.isEmpty)
             }
         }
         .textFieldStyle(.roundedBorder).controlSize(.large).padding(22).frame(width: 440)

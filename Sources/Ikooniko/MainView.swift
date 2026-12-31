@@ -20,13 +20,13 @@ struct MainView: View {
         let style = Style(settings.values, dark: colorScheme == .dark, mood: backdrop.mood)
         HStack(spacing: 0) {
             Sidebar(studio: studio, settings: settings).frame(width: isNarrow ? 76 : 200).tourSpot(.parts)
-            Rectangle().fill(Color(nsColor: style.border)).frame(width: 1)
+            if !style.isCalm { Rectangle().fill(Color(nsColor: style.border)).frame(width: 1) }
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(studio.tab.title).font(.system(size: 20, weight: .bold)).accessibilityAddTraits(.isHeader)
-                    if !studio.tab.about.isEmpty { Text(studio.tab.about).font(.system(size: 12)).foregroundColor(.secondary) }
+                    Text(studio.title).familyHeading(25).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+                    if !studio.about.isEmpty { Text(studio.about).font(.system(size: 12)).foregroundColor(style.quiet) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading).pageEdges().frame(height: 64)
+                .frame(maxWidth: .infinity, alignment: .leading).pageEdges().padding(.top, 8).frame(height: 76)
                 Group {
                     switch studio.tab {
                     case .apps: IconsPage(isFolders: false, studio: studio, library: library)
@@ -47,12 +47,12 @@ struct MainView: View {
         }
         .overlay { if isTargeted { style.shape().strokeBorder(style.accentColor, lineWidth: 3).padding(6).allowsHitTesting(false) } }
         .onDrop(of: Drop.types, isTargeted: $isTargeted) { Drop.handle($0) }
-        .sheet(isPresented: $library.needsPermission) { PermissionSheet(studio: studio, library: library).environment(\.style, style).tint(style.accentColor) }
+        .sheet(isPresented: $library.needsPermission) { PermissionSheet(studio: studio, library: library).environment(\.style, style).familyLook(style.family).tint(style.accentColor) }
         .background { Color.clear.sheet(isPresented: Binding(get: { studio.placing != nil }, set: { if !$0 { studio.placing = nil } })) {
-            if let design = studio.placing { PlaceSheet(design: design, studio: studio).environment(\.style, style).tint(style.accentColor) }
+            if let design = studio.placing { PlaceSheet(design: design, studio: studio).environment(\.style, style).familyLook(style.family).tint(style.accentColor) }
         } }
         .background { Color.clear.sheet(isPresented: Binding(get: { !library.byHand.isEmpty }, set: { if !$0 { library.byHand = [] } })) {
-            ByHandSheet(studio: studio, library: library).environment(\.style, style).tint(style.accentColor)
+            ByHandSheet(studio: studio, library: library).environment(\.style, style).familyLook(style.family).tint(style.accentColor)
         } }
         .accessibilityHidden(tour.step != nil)
         .overlayPreferenceValue(TourSpots.self) { TourView(spots: $0) }
@@ -61,8 +61,10 @@ struct MainView: View {
         .environment(\.isNarrow, isNarrow)
         .background(ThemeBackground(style: style))
         .environment(\.style, style)
+        .familyLook(style.family)
         .tint(style.accentColor)
-        .fontDesign(settings.values.uiLook.letters.design)
+        // Nothing for the standard letters: a design here would also undo the round headings.
+        .fontDesign(settings.values.uiLook.letters == .standard ? nil : settings.values.uiLook.letters.design)
         .ignoresSafeArea()
         // Every text is made again in the new language.
         .id(settings.values.language)
@@ -75,10 +77,10 @@ struct MainView: View {
         return HStack(spacing: 10) {
             if let progress = library.progress {
                 ProgressView(value: Double(progress.done), total: Double(progress.total)).frame(width: 160)
-                Text(L("%d of %d icons", progress.done, progress.total)).foregroundColor(.secondary).monospacedDigit()
+                Text(L("%d of %d icons", progress.done, progress.total)).foregroundColor(style.quiet).monospacedDigit()
             } else if studio.isReading {
                 ProgressView().controlSize(.small)
-                Text(L("Reading…")).foregroundColor(.secondary)
+                Text(L("Reading…")).foregroundColor(style.quiet)
             } else if let message = library.message {
                 Text(message).lineLimit(2)
                 Button(L("OK")) { library.message = nil }.controlSize(.small)
@@ -87,7 +89,7 @@ struct MainView: View {
                 Button(L("Undo")) { studio.bringBack() }.controlSize(.small)
                 Button(L("OK")) { library.showsRemoved = false }.controlSize(.small)
             } else if !library.waiting.isEmpty {
-                Text(L("Icons removed by an update: %d", library.waiting.count)).foregroundColor(.orange)
+                Text(L("Icons removed by an update: %d", library.waiting.count)).foregroundColor(style.notice)
                 Button(L("Put back…")) { Task { await library.reapply(quietly: false) } }.controlSize(.small)
             } else if library.suggestsDock {
                 Text(L("Done! Does the Dock still show the old icon?"))
@@ -103,18 +105,22 @@ struct MainView: View {
                 Button(L("Match again")) { studio.matchAgain() }.controlSize(.small)
                 Button(L("Not needed")) { backdrop.isQuiet = true }.controlSize(.small)
             } else {
-                Text(pending.isEmpty && library.applied.isEmpty ? L("Nothing changed yet") : pending.isEmpty ? L("Everything on your Mac is up to date") : pending.count == 1 ? L("1 change is not on your Mac yet") : L("%d changes are not on your Mac yet", pending.count))
-                    .font(.system(size: 12)).foregroundColor(.secondary)
+                // The title says it already.
+                if studio.waitingHere == 0 {
+                    Text(pending.isEmpty && library.applied.isEmpty ? L("Nothing changed yet") : pending.isEmpty ? L("Everything on your Mac is up to date") : pending.count == 1 ? L("1 change is not on your Mac yet") : L("%d changes are not on your Mac yet", pending.count))
+                        .font(.system(size: 12)).foregroundColor(style.quiet)
+                }
                 if let release = updates.available { Button(L("Version %@ is available", release.version)) { studio.tab = .settings }.buttonStyle(.link).font(.system(size: 12)) }
             }
             Spacer()
             if studio.tab.hasDesign {
-                if studio.tab != .creator, pending.count > 1 { Button(L("Discard all")) { studio.forgetDrafts() }.disabled(studio.isBusy) }
-                Button { studio.undo() } label: { Image(systemName: "arrow.uturn.backward") }.disabled(!studio.canUndo).help(L("Undo")).accessibilityLabel(L("Undo"))
-                Button { studio.redo() } label: { Image(systemName: "arrow.uturn.forward") }.disabled(!studio.canRedo).help(L("Redo")).accessibilityLabel(L("Redo"))
+                if studio.tab != .creator, pending.count > 1 { Button(L("Discard all")) { studio.forgetDrafts() }.disabled(studio.isBusy).explained(L("Forgets every change that is not on your Mac yet. Your Mac stays as it is.")) }
+                Button { studio.undo() } label: { Image(systemName: "arrow.uturn.backward") }.disabled(!studio.canUndo).explained(L("Takes back your last change in this window.")).accessibilityLabel(L("Undo"))
+                Button { studio.redo() } label: { Image(systemName: "arrow.uturn.forward") }.disabled(!studio.canRedo).explained(L("Does the change again that you took back.")).accessibilityLabel(L("Redo"))
                 // The button in the panel is for what is selected.
-                if studio.tab != .creator, pending.keys.contains(where: { !studio.selection.contains($0) }) {
-                    Button(L("Apply all (%d)", pending.count)) { studio.apply(studio.draftTargets) }.buttonStyle(.borderedProminent).disabled(studio.isBusy)
+                if studio.offersAll {
+                    Button(L("Apply all (%d)", pending.count)) { studio.apply(studio.draftTargets) }.buttonStyle(.familyMain).disabled(studio.isBusy)
+                        .explained(L("Puts every new icon on your Mac. With Original you always get the old one back."))
                 }
             } else if studio.tab == .themes {
                 Button { studio.askPack() } label: { Label(L("Open a theme…"), systemImage: "square.and.arrow.down") }
@@ -134,19 +140,20 @@ private struct Sidebar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if isNarrow { Color.clear.frame(height: 56) } else { HStack(spacing: 7) {
-                Text(AppInfo.name).font(.system(size: 15, weight: .bold))
+                Text(AppInfo.name).familyHeading(18)
                 Text("Beta").font(.system(size: 10, weight: .semibold)).padding(.horizontal, 5).padding(.vertical, 2)
                     .background(RoundedRectangle(cornerRadius: 5).fill(style.accentColor.opacity(0.28)))
             }
             .padding(.horizontal, 10).padding(.top, 48).padding(.bottom, 14) }
-            ForEach(Tab.forEveryone, id: \.self) { item($0) }
+            ForEach(Tab.forEveryone.filter { $0 != .settings }, id: \.self) { item($0) }
             if settings.values.developerMode {
-                if isNarrow { Divider().padding(.vertical, 8) } else { Text(L("Developer").uppercased()).font(.system(size: 10, weight: .semibold)).foregroundColor(.orange)
+                if isNarrow { Divider().padding(.vertical, 8) } else { Text(L("Developer").uppercased()).font(.system(size: 10, weight: .semibold)).foregroundColor(.quiet)
                     .padding(.horizontal, 10).padding(.top, 18).padding(.bottom, 4) }
                 ForEach(Tab.forDevelopers, id: \.self) { item($0) }
             }
             Spacer()
-            row(NuvikoFamily.nuvikoPlace == nil ? L("More apps…") : L("Open Nuviko"), "square.stack.3d.up", isOn: false, count: 0) { NuvikoFamily.openNuviko() }
+            row(NuvikoFamily.nuvikoPlace == nil ? L("More apps…") : L("Open Nuviko"), "square.stack.3d.up", isOn: false, count: 0, help: L("The other free apps of the family, in one place.")) { NuvikoFamily.openNuviko() }
+            item(.settings)
             // On one line when that fits. A link ignores lineLimit, and wide letters need two.
             if !isNarrow {
                 ViewThatFits(in: .horizontal) {
@@ -157,34 +164,34 @@ private struct Sidebar: View {
             }
         }
         .padding(.horizontal, 10).padding(.bottom, 14)
-        .background(Color(nsColor: style.box).opacity(0.6))
+        .background(style.sidebar)
     }
 
     private func item(_ tab: Tab) -> some View {
         // Changes that still have to be applied.
         let count = tab == .apps || tab == .folders ? studio.draftTargets.filter { $0.isFolder == (tab == .folders) }.count : 0
-        return row(tab.title, tab.symbol, isOn: studio.tab == tab, count: count) { studio.query = ""; studio.tab = tab }
+        return row(tab.title, tab.symbol, isOn: studio.tab == tab, count: count, help: tab.about.isEmpty ? nil : tab.about) { studio.query = ""; studio.tab = tab }
     }
 
-    private func row(_ title: String, _ symbol: String, isOn: Bool, count: Int, _ action: @escaping () -> Void) -> some View {
+    private func row(_ title: String, _ symbol: String, isOn: Bool, count: Int, help: String?, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 9) {
-                Image(systemName: symbol).font(.system(size: 13, weight: .medium)).frame(width: 18)
+                Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundColor(isOn ? style.accentColor : .quiet).frame(width: 18)
                 if !isNarrow {
-                    Text(title).font(.system(size: 13, weight: isOn ? .semibold : .regular)).lineLimit(1)
+                    Text(title).font(.system(size: 13, weight: isOn ? .bold : .medium, design: style.headings)).lineLimit(1)
                     Spacer(minLength: 0)
                 }
                 if count > 0, !isNarrow {
-                    Text("\(count)").font(.system(size: 11, weight: .bold)).foregroundColor(.white).padding(.horizontal, 6).padding(.vertical, 1)
-                        .background(Capsule().fill(Color.orange)).accessibilityLabel(L("%d changes are not on your Mac yet", count))
+                    Text("\(count)").font(.system(size: 11, weight: .bold)).foregroundColor(style.onAccent).padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(Capsule().fill(style.accentColor)).accessibilityLabel(L("%d changes are not on your Mac yet", count))
                 }
             }
-            .padding(.horizontal, isNarrow ? 0 : 10).frame(maxWidth: isNarrow ? .infinity : nil).frame(height: 30)
-            .overlay(alignment: .topTrailing) { if count > 0, isNarrow { Circle().fill(Color.orange).frame(width: 8, height: 8).padding(5).accessibilityLabel(L("%d changes are not on your Mac yet", count)) } }
-            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(isOn ? style.accentColor.opacity(0.25) : .clear))
+            .padding(.horizontal, isNarrow ? 0 : 10).frame(maxWidth: isNarrow ? .infinity : nil).frame(height: 34)
+            .overlay(alignment: .topTrailing) { if count > 0, isNarrow { Circle().fill(style.accentColor).frame(width: 8, height: 8).padding(5).accessibilityLabel(L("%d changes are not on your Mac yet", count)) } }
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(isOn ? style.chosen : .clear))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).help(isNarrow ? title : "").accessibilityLabel(count > 0 ? title + ", " + L("%d changes are not on your Mac yet", count) : title)
+        .buttonStyle(.plain).explained(isNarrow ? title + (help.map { "\n" + $0 } ?? "") : help).accessibilityLabel(count > 0 ? title + ", " + L("%d changes are not on your Mac yet", count) : title)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
@@ -225,10 +232,10 @@ struct PermissionSheet: View {
                 if !replaced { Button(L("More help")) { GuideWindow.shared.open("permission") } }
                 Spacer()
                 if replaced {
-                    Button(L("Restart Ikooniko")) { restart() }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                    Button(L("Restart Ikooniko")) { restart() }.buttonStyle(.familyMain).keyboardShortcut(.defaultAction)
                 } else {
                     Button(L("Try again")) { studio.tryAgain() }
-                    Button(L("Open System Settings")) { Permission.open() }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                    Button(L("Open System Settings")) { Permission.open() }.buttonStyle(.familyMain).keyboardShortcut(.defaultAction)
                 }
             }
             .controlSize(.large)

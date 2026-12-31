@@ -360,7 +360,8 @@ enum Snapshots {
             ("tour-side", { Tour.shared.next(); Tour.shared.next() }),
             ("apps", { Tour.shared.finish() }),
             ("theme-tried", { studio.tryOut(Looks.packs[2]) }),
-            ("folder", { studio.forgetDrafts(); studio.tab = .folders; pick("Documents"); studio.change { $0.fill = .gradient; $0.colour = "#FF9F7C"; $0.colour2 = "#B565A7"; $0.choose(content: .symbol); $0.symbol = "paintbrush.fill" } }),
+            ("more-styles", { studio.opened = ["styles"]; studio.page = .styles }),
+            ("folder", { studio.opened = []; studio.forgetDrafts(); studio.tab = .folders; pick("Documents"); studio.change { $0.fill = .gradient; $0.colour = "#FF9F7C"; $0.colour2 = "#B565A7"; $0.choose(content: .symbol); $0.symbol = "paintbrush.fill" } }),
             ("styles", { studio.page = .styles; Library.shared.addColour("#12A89D"); Library.shared.addStyle("Mijn map", studio.current, category: "Mappen") }),
             ("creator", { studio.create() }),
             ("creator-text", { studio.change { $0 = Looks.restyle($0, as: Looks.all[5]); $0.choose(content: .text); $0.text = "Iko"; $0.font = "serif"; $0.opacity = 0.9; $0.shadow = 0.4 } }),
@@ -521,6 +522,13 @@ enum Snapshots {
     }
 
     private static func capture(_ window: NSWindow, _ file: URL) {
+        // While the Mac is locked the screen gives white pictures: then the window draws itself.
+        if ProcessInfo.processInfo.environment["IKOONIKO_LOCKED"] != nil {
+            guard let view = (window.attachedSheet ?? window).contentView, let page = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+            view.cacheDisplay(in: view.bounds, to: page)
+            try? page.representation(using: .png, properties: [:])?.write(to: file)
+            return
+        }
         typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
         guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage"),
               // 8: only this window, 1: without its shadow.

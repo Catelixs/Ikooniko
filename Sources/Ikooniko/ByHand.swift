@@ -127,9 +127,9 @@ struct ByHandSheet: View {
             Text(work.target.name).lineLimit(1)
             Spacer()
             if work.isDone { Label(L("Done"), systemImage: "checkmark.circle.fill").foregroundColor(.green) } else {
-                if current == work.id { ProgressView().controlSize(.small); Text(isRemoval ? L("Press ⌫ now") : L("Paste it now")).foregroundColor(.secondary) }
+                if current == work.id { ProgressView().controlSize(.small); Text(isRemoval ? L("Press ⌫ now") : L("Paste it now")).foregroundColor(.quiet) }
                 // After one is done, Return starts the next.
-                if current == nil, work.id == library.byHand.first(where: { !$0.isDone })?.id { Button(L("Start")) { start(work) }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction) } else {
+                if current == nil, work.id == library.byHand.first(where: { !$0.isDone })?.id { Button(L("Start")) { start(work) }.buttonStyle(.familyMain).keyboardShortcut(.defaultAction) } else {
                     Button(current == work.id ? L("Open again") : L("Start")) { start(work) }
                 }
             }

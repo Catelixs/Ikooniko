@@ -153,7 +153,7 @@ struct Searchable<Content: View>: View {
         return ScrollView {
             VStack(spacing: 6) {
                 if found.isEmpty {
-                    Image(systemName: "magnifyingglass").font(.system(size: 26)).foregroundColor(.secondary).padding(.top, 60)
+                    Image(systemName: "magnifyingglass").font(.system(size: 26)).foregroundColor(.quiet).padding(.top, 60)
                     Text(L("Nothing found for “%@”", studio.search)).font(.system(size: 14, weight: .semibold))
                     Button(L("Show everything")) { studio.search = "" }
                 }
@@ -178,10 +178,10 @@ struct Searchable<Content: View>: View {
                     Image(systemName: setting.tab.symbol).foregroundColor(style.accentColor).frame(width: 20)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(title)
-                        Text(setting.tab.title + (L(setting.group) == setting.tab.title ? "" : " › " + L(setting.group))).font(.system(size: 11)).foregroundColor(.secondary)
+                        Text(setting.tab.title + (L(setting.group) == setting.tab.title ? "" : " › " + L(setting.group))).font(.system(size: 11)).foregroundColor(.quiet)
                     }
                     Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 11)).foregroundColor(.secondary)
+                    Image(systemName: "chevron.right").font(.system(size: 11)).foregroundColor(.quiet)
                 }
                 .padding(.horizontal, 12).frame(minHeight: 44)
                 .background(style.shape(0.6).fill(isHovered ? style.accentColor.opacity(0.22) : Color(nsColor: style.box)))

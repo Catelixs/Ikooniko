@@ -225,17 +225,17 @@ struct UpdateSettings: View {
                 }
                 Text("\(AppInfo.version) Beta")
             }
-            .foregroundColor(.secondary)
+            .foregroundColor(.quiet)
         }
         OfflineNotice(.updates, dutch: NuvikoFamily.isDutch)
         Row(L("New versions")) {
             if let release = updates.available {
-                Button(Updater.canInstall ? L("Update now") : L("Go to download")) { updates.install(release) }.buttonStyle(.borderedProminent)
+                Button(Updater.canInstall ? L("Update now") : L("Go to download")) { updates.install(release) }.buttonStyle(.familyMain)
             } else {
                 Button(L("Check now")) { updates.check() }.disabled(!online.isOnline || updates.state == .checking || updates.state == .installing)
             }
         }
         SwitchRow(L("Check once a day"), Binding(get: { settings.values.checksForUpdates }, set: { on in settings.change { $0.checksForUpdates = on } }))
-        Text(L("Ikooniko then asks GitHub for the newest version. Nothing about you or your icons is sent.")).font(.system(size: 12)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+        Text(L("Ikooniko then asks GitHub for the newest version. Nothing about you or your icons is sent.")).font(.system(size: 12)).foregroundColor(.quiet).fixedSize(horizontal: false, vertical: true)
     }
 }

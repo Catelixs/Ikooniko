@@ -30,7 +30,7 @@ struct InspectorPage: View {
                                     Image(nsImage: Pictures.icon(studio.design(for: target), for: target, points: 32)).resizable().frame(width: 24, height: 24)
                                     Text(target.name).lineLimit(1)
                                     Spacer(minLength: 0)
-                                    if target.isProtected { Image(systemName: "lock.fill").font(.system(size: 10)).foregroundColor(.secondary) }
+                                    if target.isProtected { Image(systemName: "lock.fill").font(.system(size: 10)).foregroundColor(.quiet) }
                                 }
                                 .padding(.horizontal, 8).frame(height: 32)
                                 .background(RoundedRectangle(cornerRadius: 8).fill(chosen == target.path ? style.accentColor.opacity(0.25) : .clear)).contentShape(Rectangle())
@@ -61,7 +61,7 @@ struct InspectorPage: View {
                         .controlSize(.large)
                     }
                     .padding(.bottom, 8)
-                } else { Text(L("Choose an app or folder")).foregroundColor(.secondary).frame(maxWidth: .infinity).padding(.top, 90) }
+                } else { Text(L("Choose an app or folder")).foregroundColor(.quiet).frame(maxWidth: .infinity).padding(.top, 90) }
             }
         }
         .pageEdges()
@@ -75,7 +75,7 @@ struct InspectorPage: View {
 
     private func line(_ name: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(name).foregroundColor(.secondary).frame(width: 190, alignment: .leading)
+            Text(name).foregroundColor(.quiet).frame(width: 190, alignment: .leading)
             Text(value).textSelection(.enabled).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -107,7 +107,7 @@ struct HistoryPage: View {
                 Button(L("Clear the history")) { log.clear() }.disabled(log.entries.isEmpty)
             }
             .controlSize(.large)
-            if entries.isEmpty { Text(L("Nothing here yet")).foregroundColor(.secondary).frame(maxHeight: .infinity) } else {
+            if entries.isEmpty { Text(L("Nothing here yet")).foregroundColor(.quiet).frame(maxHeight: .infinity) } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 6) {
                         ForEach(entries) { entry in
@@ -115,10 +115,10 @@ struct HistoryPage: View {
                                 Image(systemName: entry.kind == .error ? "exclamationmark.triangle.fill" : entry.kind == .change ? "paintbrush.fill" : "info.circle").foregroundColor(entry.kind == .error ? .orange : style.accentColor).frame(width: 18)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(entry.message)
-                                    if !entry.detail.isEmpty { Text(entry.detail).font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary).textSelection(.enabled) }
+                                    if !entry.detail.isEmpty { Text(entry.detail).font(.system(size: 11, design: .monospaced)).foregroundColor(.quiet).textSelection(.enabled) }
                                 }
                                 Spacer(minLength: 8)
-                                Text(Log.stamp.string(from: entry.date)).font(.system(size: 11)).monospacedDigit().foregroundColor(.secondary)
+                                Text(Log.stamp.string(from: entry.date)).font(.system(size: 11)).monospacedDigit().foregroundColor(.quiet)
                             }
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .background(style.shape(0.6).fill(Color(nsColor: style.box)))

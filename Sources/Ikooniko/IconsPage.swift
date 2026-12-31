@@ -25,12 +25,12 @@ struct IconsPage: View {
     private func filter(isShort: Bool) -> some View {
         HStack(spacing: 6) {
             SearchField(text: $studio.query).frame(minWidth: 90, idealWidth: 90, maxWidth: 210)
-            ForEach(isFolders ? [.all, .changed] : Studio.Filter.allCases, id: \.self) { item in Chip(title: item.title, icon: item.icon, isOn: studio.filter == item || isFolders && item == .all && studio.filter == .dock, isShort: isShort) { studio.filter = item } }
+            ForEach(isFolders ? [.all, .changed] : Studio.Filter.allCases, id: \.self) { item in Chip(title: item.title, icon: item.icon, isOn: studio.filter == item || isFolders && item == .all && studio.filter == .dock, isShort: isShort, help: item.about) { studio.filter = item } }
             Spacer(minLength: 0)
             Button { studio.askTargets() } label: { let title = isFolders ? L("Add folders") : L("Add apps")
                 if isShort { Image(systemName: "plus").accessibilityLabel(title) } else { Label(title, systemImage: "plus") }
             }
-            .controlSize(.large).fixedSize().help(isShort ? isFolders ? L("Add folders") : L("Add apps") : "")
+            .fixedSize().explained(isFolders ? L("Choose folders that are not in the list yet.") : L("Choose apps that are not in the list yet."))
         }
         .frame(height: 30)
     }
@@ -39,7 +39,7 @@ struct IconsPage: View {
         let shown = studio.shown
         if shown.isEmpty {
             VStack(spacing: 10) {
-                Image(systemName: studio.query.isEmpty ? "paintbrush" : "magnifyingglass").font(.system(size: 26)).foregroundColor(.secondary)
+                Image(systemName: studio.query.isEmpty ? "paintbrush" : "magnifyingglass").font(.system(size: 26)).foregroundColor(.quiet)
                 Text(studio.query.isEmpty ? L("Nothing was changed yet") : L("Nothing found for “%@”", studio.query)).font(.system(size: 14, weight: .semibold))
                 Button(L("Show everything")) { studio.query = ""; studio.filter = .all }
             }
@@ -80,8 +80,8 @@ private struct Cell: View {
             VStack(spacing: 4) {
                 Image(nsImage: Pictures.icon(design, for: target, points: 64)).resizable().frame(width: 64, height: 64).opacity(target.isProtected ? 0.45 : 1)
                     .overlay(alignment: .topTrailing) {
-                        if target.isProtected { Image(systemName: "lock.fill").font(.system(size: 10)).foregroundColor(.secondary) }
-                        else if isDraft { Circle().fill(Color.orange).frame(width: 9, height: 9) }
+                        if target.isProtected { Image(systemName: "lock.fill").font(.system(size: 10)).foregroundColor(.quiet) }
+                        else if isDraft { Circle().fill(style.accentColor).frame(width: 9, height: 9) }
                         else if isApplied { Image(systemName: "checkmark.circle.fill").font(.system(size: 12)).symbolRenderingMode(.palette).foregroundStyle(style.onAccent, style.accentColor) }
                     }
                 let weight: Font.Weight = isSelected ? .semibold : .regular
@@ -91,7 +91,7 @@ private struct Cell: View {
                         Text(" ").lineLimit(2, reservesSpace: true).font(.system(size: 11)).hidden()
                         VStack(spacing: 0) {
                             Text(target.name).font(.system(size: 11, weight: weight)).lineLimit(1)
-                            Text(place).font(.system(size: 10)).foregroundColor(.secondary).lineLimit(1).truncationMode(.head)
+                            Text(place).font(.system(size: 10)).foregroundColor(.quiet).lineLimit(1).truncationMode(.head)
                         }
                     }
                     .frame(maxWidth: .infinity)

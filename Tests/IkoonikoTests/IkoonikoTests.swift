@@ -56,6 +56,39 @@ struct IkoonikoTests {
 
     // MARK: Designs
 
+    @Test func theCalmStyleCanBeReadOnEveryTheme() {
+        func over(_ top: NSColor, _ below: NSColor) -> NSColor {
+            let t = top.usingColorSpace(.sRGB)!, b = below.usingColorSpace(.sRGB)!, a = t.alphaComponent
+            func mix(_ one: CGFloat, _ two: CGFloat) -> CGFloat { one * a + two * (1 - a) }
+            return NSColor(srgbRed: mix(t.redComponent, b.redComponent), green: mix(t.greenComponent, b.greenComponent), blue: mix(t.blueComponent, b.blueComponent), alpha: 1)
+        }
+        func contrast(_ one: NSColor, _ two: NSColor) -> Double {
+            let l = [one.brightnessForEye, two.brightnessForEye].sorted()
+            return Double((l[1] + 0.05) / (l[0] + 0.05))
+        }
+        for theme in UITheme.allCases {
+            for dark in [true, false] {
+                var values = Preferences()
+                values.uiTheme = theme
+                let style = Style(values, dark: dark, mood: nil)
+                for back in style.colours {
+                    // Straight on the window a theme with its own colours uses the letters of ordinary text.
+                    let letters = NSColor(white: dark ? 1 : 0, alpha: 0.85), plain = contrast(over(letters, back), back)
+                    #expect(plain >= 4.5, "text on window, \(theme), dark \(dark): \(plain)")
+                    let places = [("panel", over(style.box, back)), ("sidebar", over(NSColor(style.sidebar), back))] + (style.isCalm ? [("window", back)] : [])
+                    for (place, below) in places {
+                        for (name, colour) in [("quiet", FamilyColour.quiet), ("notice", FamilyColour.notice)] {
+                            let found = contrast(FamilyColour.fixed(colour, dark: dark), below)
+                            #expect(found >= 4.5, "\(name) on \(place), \(theme), dark \(dark): \(found)")
+                        }
+                    }
+                }
+                let button = contrast(NSColor(style.onAccent), style.accent)
+                #expect(button >= 4.5, "button \(theme), dark \(dark): \(button)")
+            }
+        }
+    }
+
     @Test func everyDesignDraws() throws {
         let target = try folder("Draw")
         for base in Design.Base.allCases { for shape in Design.Shape.allCases { for content in Design.Content.allCases { for fill in Design.Fill.allCases {

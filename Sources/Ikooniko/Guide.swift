@@ -85,7 +85,7 @@ struct GuideView: View {
                 HStack {
                     Text(section.title).font(.system(size: 14, weight: .semibold)).multilineTextAlignment(.leading)
                     Spacer()
-                    Image(systemName: isOpen ? "chevron.down" : "chevron.right").foregroundColor(.secondary)
+                    Image(systemName: isOpen ? "chevron.down" : "chevron.right").foregroundColor(.quiet)
                 }
                 .contentShape(Rectangle())
             }
